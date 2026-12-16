@@ -1,14 +1,23 @@
-# InferGate v0.1 | Technical plan for approval
+# InferGate v0.1 | Approved technical plan
 
-16 December 2026 · Proposed · No implementation or experiments yet
+16 December 2026 · Approved · Resume on the Windows PC at Day 1
 
-**Decision requested** — Approve a five-day, local-first experiment followed by a release phase if the evidence supports it. Build a self-hosted gateway with two real inference backends. Train a router on paired outcomes for **short English multiple-choice science questions**. Keep ordinary text chat available through explicit model selection. Spend no money and require no cloud keys.
+**Approved scope** — Run a five-day, local-first experiment followed by a release phase if the evidence supports it. Build a self-hosted gateway with two real inference backends. Train a router on paired outcomes for **short English multiple-choice science questions**. Keep ordinary text chat available through explicit model selection. Spend no money and require no cloud keys.
 
 The first user is a developer building a quiz or study app who wants to run a small model locally and escalate selectively. The question is whether we can get more answers right than a simple routing rule at the same number of large-model calls, and whether that advantage survives the time spent routing. This is a narrower claim than general chat optimization.
 
+## Windows handoff
+
+Planning is complete. No dependencies were installed, model files downloaded, or experiments run during planning. Start with Day 1 in section 7 when development resumes.
+
+1. Check the GPU model, dedicated VRAM, driver, CPU, RAM and available disk space. Verify acceleration separately for llama.cpp and PyTorch. Use CUDA only if supported.
+2. Check Python, uv, llama.cpp, Ollama and Docker availability. Record the actual setup and PowerShell instructions in DEVELOPMENT.md as work proceeds.
+3. Choose a local data directory on the spacious drive. Keep model weights, datasets, caches, credentials and generated checkpoints out of Git. Set up ignore rules before downloading assets.
+4. Follow section 3 for the 200-question training pilot. Record the hardware, timings, accuracy and disagreement counts before deciding whether to start full collection.
+
 ## 1. Why this scope
 
-- The Mac reports an Apple M5, 16 GiB unified memory and roughly 357 GiB free disk. The Windows GPU is unverified. Use the Mac for collection and development, support CPU training on both machines, and treat acceleration as optional. Ollama, llama-server, Docker and uv were absent from the shell PATH during planning. Allow setup time.
+- The Windows PC is the primary machine for development, data collection and benchmarking. The original brief estimates 4 GB VRAM and 16 GB RAM. Verify the actual hardware before choosing an acceleration backend. Keep CPU execution available. The Mac is optional.
 - A model name alone cannot identify an experiment. Quantization, chat template, runtime, output limit and decoding can change the winner. Pin the complete configuration. Training the router requires running or replaying both candidates, while serving normally calls one.
 - The project brief puts local inference late in the roadmap. Move **two existing local servers** forward because this removes billing, quota and cross-provider label dependencies. This gives two provider adapters on one machine. It does not demonstrate independent cloud availability. Keep cloud integration separate.
 - API compatibility, request balancing and retries already exist in [LiteLLM](https://docs.litellm.ai/docs/routing), [OpenRouter](https://openrouter.ai/docs/guides/routing/provider-selection) and [Portkey](https://portkey.ai/docs/product/ai-gateway/fallbacks). [RouteLLM](https://arxiv.org/abs/2406.18665) established preference-based threshold routing. [LLMRouterBench](https://arxiv.org/abs/2601.07206) studies many routing methods. InferGate's contribution will be a reproducible comparison on modest hardware with the same decision policy in evaluation and serving. No novelty claim for the underlying algorithm.
@@ -74,7 +83,7 @@ For each paired item define **gain = large correctness − small correctness**. 
 
 ## 5. Gateway and operational boundaries
 
-One Python 3.11 package and one Uvicorn worker. Use FastAPI, Pydantic v2 strict schemas, HTTPX, PyTorch, Sentence Transformers, NumPy, scikit-learn, PyArrow for offline Parquet, pytest, Ruff, uv lockfile, GitHub Actions and Docker. Install training and benchmark extras separately. Pin tested versions after a clean install on the Mac and Linux CPU. The two existing inference runtimes stay outside the gateway. [vLLM](https://docs.vllm.ai/en/latest/serving/online_serving/openai_compatible_server/) is a future serving option if accelerator deployment warrants it.
+One Python 3.11 package and one Uvicorn worker. Use FastAPI, Pydantic v2 strict schemas, HTTPX, PyTorch, Sentence Transformers, NumPy, scikit-learn, PyArrow for offline Parquet, pytest, Ruff, uv lockfile, GitHub Actions and Docker. Install training and benchmark extras separately. Pin tested versions after a clean install on Windows and Linux CPU. The two existing inference runtimes stay outside the gateway. [vLLM](https://docs.vllm.ai/en/latest/serving/online_serving/openai_compatible_server/) is a future serving option if accelerator deployment warrants it.
 
 ```text
 Client → size limit and authentication → schema and quota → eligible deployments
@@ -130,7 +139,7 @@ If setup consumes the sprint, preserve the data audit, baselines and pilot first
 
 **Mandatory v0.1** — All section 22 P0 items, including a real trained route, neural and non-neural comparisons, checkpoint, held-out report, two live-tested local adapters, automatic and manual API paths, authentication, bounded recovery, validation, logs, tests, reproducible setup and documentation. CI runs lint, unit, integration, tiny training smoke, artifact parity, dependency audit and image build without API secrets. Fixture tests are labeled and cannot count as live evidence. Include a local curl example and OpenAI client smoke test. Keep AGENTS.md and the project documents current.
 
-**Deployment** — Start native on the Mac. Package the gateway as a non-root Linux CPU container with mounted read-only artifacts and host-native inference for Mac acceleration. Verify [Docker host connectivity](https://docs.docker.com/desktop/features/networking/networking-how-tos/) without exposing unauthenticated engines publicly. Provide a private Compose network with CPU inference for portable self-hosting. Verify from a fresh checkout. Publish no keys or raw requests. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) can host static results for a public repository. [Hugging Face Spaces](https://huggingface.co/docs/hub/spaces-overview) currently requires a paid plan to create compute Spaces even with CPU Basic. [Render free services](https://render.com/docs/free) sleep when idle. No public inference hosting or paid dependency is assumed.
+**Deployment** — Start natively on Windows. Package the gateway as a non-root Linux CPU container with mounted read-only artifacts and host-native inference for GPU acceleration where supported. Verify [Docker host connectivity](https://docs.docker.com/desktop/features/networking/networking-how-tos/) without exposing unauthenticated engines publicly. Provide a private Compose network with CPU inference for portable self-hosting. Verify from a fresh checkout. Publish no keys or raw requests. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) can host static results for a public repository. [Hugging Face Spaces](https://huggingface.co/docs/hub/spaces-overview) currently requires a paid plan to create compute Spaces even with CPU Basic. [Render free services](https://render.com/docs/free) sleep when idle. No public inference hosting or paid dependency is assumed.
 
 **After P0** — First integrate one study application and compare against its existing fixed model with consent. Capture integration time, successful requests and failure reasons separately from test traffic. Seek five feedback sessions before investing in a dashboard. Prioritize exact opt-in caching with tenant-safe keys, health tracking, a read-only report and a separately validated cloud pair. Revisit broad chat only with suitable preference data. No external outreach or publication without authorization.
 
