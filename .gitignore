@@ -1,0 +1,13 @@
+.venv/
+.env*
+__pycache__/
+.*_cache/
+*.gguf
+*.parquet
+*.jsonl
+*.pt
+*.safetensors
+data/
+artifacts/
+checkpoints/
+*.sqlite*

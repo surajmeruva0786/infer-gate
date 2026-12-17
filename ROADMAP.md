@@ -15,7 +15,7 @@ Tick a day only after verifying its exit check. If blocked, record the blocker a
 - **1h** Inspect the Windows PC, GPU driver, memory and storage. Verify available tools. Set up a Python environment, lockfile, ignore rules and an external data directory.
 - **2h** Verify ARC and model revisions, licenses and checksums. Load both Qwen files in llama.cpp. Build a resumable collector and test option mapping, scoring and restart behavior.
 - **2h** Run the 200-question training pilot, repeat 20 pairs and record timings, memory, parse failures and directional wins. Apply the pilot criteria in PLAN.md section 3.
-- [ ] **Exit:** DEVELOPMENT.md contains working PowerShell setup steps. BENCHMARKS.md records the pilot decision and measured collection estimate. Start train and validation collection only on a pass.
+- [x] **Exit:** [Windows setup](DEVELOPMENT.md) and [pilot results](BENCHMARKS.md) verified. Corrected pilot passed. Training and validation collection started.
 
 ### Day 2 · Fri 18 Dec · 4 hours
 
@@ -92,3 +92,4 @@ Tick a day only after verifying its exit check. If blocked, record the blocker a
 | Date | Verified work or blocker | Active hours | Evidence | Next action |
 |---|---|---:|---|---|
 | 17 Dec | Planning complete, implementation pending | — | [Technical plan](PLAN.md) | Check Windows hardware and start Day 1 |
+| 17 Dec | Day 1 passed after one letter-grammar correction. 200 pairs, 20 repeats, 69 disagreements. Four tests and Ruff passed. Development collection running, test generation locked. | ~0.16 h elapsed (21:50–21:59 IST) | [Pilot](BENCHMARKS.md), F:\infergate-data\development.log, 81dcb792*.sqlite | Verify all 4,211 development pairs and audit exclusions on Day 2. Resume with collect.py --dev if interrupted. |
