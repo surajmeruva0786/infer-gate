@@ -1,14 +1,14 @@
 # InferGate v0.1 | Approved technical plan
 
-16 December 2026 · Approved · Resume on the Windows PC at Day 1
+Approved 16 December 2026 · Schedule updated 17 December · [Daily checklist](ROADMAP.md)
 
-**Approved scope** — Run a five-day, local-first experiment followed by a release phase if the evidence supports it. Build a self-hosted gateway with two real inference backends. Train a router on paired outcomes for **short English multiple-choice science questions**. Keep ordinary text chat available through explicit model selection. Spend no money and require no cloud keys.
+**Approved scope** — Use Days 1–5 for the local experiment and first integration, then Days 6–10 for reliability, packaging and verification. Build a self-hosted gateway with two real inference backends. Train a router on paired outcomes for **short English multiple-choice science questions**. Keep ordinary text chat available through explicit model selection. Spend no money and require no cloud keys.
 
 The first user is a developer building a quiz or study app who wants to run a small model locally and escalate selectively. The question is whether we can get more answers right than a simple routing rule at the same number of large-model calls, and whether that advantage survives the time spent routing. This is a narrower claim than general chat optimization.
 
 ## Windows handoff
 
-Planning is complete. No dependencies were installed, model files downloaded, or experiments run during planning. Start with Day 1 in section 7 when development resumes.
+Planning is complete. No dependencies were installed, model files downloaded, or experiments run during planning. Check the [handoff log](ROADMAP.md#handoff-log) before starting work on Windows.
 
 1. Check the GPU model, dedicated VRAM, driver, CPU, RAM and available disk space. Verify acceleration separately for llama.cpp and PyTorch. Use CUDA only if supported.
 2. Check Python, uv, llama.cpp, Ollama and Docker availability. Record the actual setup and PowerShell instructions in DEVELOPMENT.md as work proceeds.
@@ -120,20 +120,16 @@ Save scripts, lockfile, configuration, seeds, hardware, sample sizes, raw non-se
 
 ## 7. Sequence and effort
 
-Estimates are for one developer. Machine runtime is additional and can overlap other work. The original 15–25 hours fund a useful experiment and vertical slice. Allow **32–46 active hours** for a release candidate if the pilot passes.
+The [10-day roadmap](ROADMAP.md) is the authoritative schedule. The deadline is **26 December 2026 at 10 PM IST**. Budget 42 active hours within the original 32–46 hour estimate, plus unattended machine time.
 
-| Phase | Active hours | Completion check |
+| Due in December 2026 | Hours | Required evidence |
 |---|---:|---|
-| Day 1 | 3–5 | Set up pinned environment and model files, inspect licenses, validate ARC, run pilot and decide whether to proceed. Start resumable collection. |
-| Day 2 | 3–5 | Finish pairing and split checks, cache embeddings, run constants, random, length and linear baselines. Establish headroom and measured router overhead. |
-| Day 3 | 3–5 | Train MLP, select policy on validation, export versioned bundle, prove reload parity and freeze evaluation protocol. |
-| Day 4 | 3–5 | Build authenticated FastAPI path, manual and automatic selection, llama.cpp integration, normalized responses and core tests. |
-| Day 5 | 3–5 | Run held-out evaluation after freeze, demonstrate one end-to-end workflow, record findings and blockers. Begin second adapter only if time remains. |
-| Release A | 6–8 | Complete Ollama integration, failure policy, validation, limits, logging, provider tests and real local smoke runs on both backends. |
-| Release B | 5–7 | Run controlled load, timing and recovery suite, inspect errors, document results and review security. |
-| Release C | 6 | Docker and clean-install verification, CI, README, architecture, development guide, model card, benchmark report, roadmap, changelog, attribution and release checklist. |
+| 17–19 | 13 | Windows pilot decision, audited data, baselines, trained checkpoint and frozen policy |
+| 20–21 | 8 | Authenticated gateway, first live demo and held-out report |
+| 22–24 | 13 | Second adapter, bounded fallback, security tests, systems benchmarks and container build |
+| 25–26 | 8 | Clean install, documentation, fixes and final release decision |
 
-If setup consumes the sprint, preserve the data audit, baselines and pilot first. If methodology changes after test access, disclose it and obtain a fresh holdout before claiming confirmation. A failed pilot may require a separate research iteration outside this estimate.
+If methodology changes after test access, disclose it and obtain a fresh holdout before claiming confirmation. A failed pilot may require a separate research iteration outside this deadline.
 
 ## 8. Release, deployment and adoption
 
@@ -145,4 +141,4 @@ If setup consumes the sprint, preserve the data audit, baselines and pilot first
 
 **Deferred** — Streaming, semantic cache, custom SDK, frontend, PostgreSQL, Redis, multi-tenant credentials, online learning, GPU scheduling and custom inference engines. Proposed code license is Apache 2.0 subject to dependency and distribution review. Exclude the personal project brief and private planning details from any future public distribution unless explicitly cleared.
 
-**Approval covers** the local Qwen/ARC experiment, the five-day scope, the conditional release work, and the proposed 50% call budget and two-point tolerance. It does not authorize purchases, public deployment or publishing. If the objective requires general-purpose chat routing or two independent hosted vendors on day one, the dataset, effort and release criteria need to change before implementation.
+**Approval covers** the local Qwen/ARC experiment, the ten-day schedule, the conditional release work, and the proposed 50% call budget and two-point tolerance. It does not authorize purchases, public deployment or publishing. If the objective requires general-purpose chat routing or two independent hosted vendors on day one, the dataset, effort and release criteria need to change before implementation.

@@ -14,7 +14,7 @@
 
 **Organization:** Orbis Systems
 
-**Current status:** Starting from scratch.
+**Current status:** Technical plan approved. Follow the [10-day roadmap](ROADMAP.md) for progress and deadlines and [PLAN.md](PLAN.md) for the Windows setup and technical decisions. These supersede earlier proposals in this brief.
 
 ---
 
@@ -100,13 +100,7 @@ I have a limited remaining ChatGPT Plus subscription period and am simultaneousl
 
 InferGate is the highest-priority project.
 
-Initial InferGate development allocation:
-
-- Approximately 5 days.
-- 3–5 hours per day.
-- Approximately 15–25 hours of active development.
-
-This is an initial development sprint, not the final lifetime of the product. I intend to maintain and improve it afterward.
+The v0.1 deadline is **26 December 2026 at 10 PM IST**. The [daily schedule](ROADMAP.md) allocates 42 active hours over 17–26 December, including weekends. Allow extra machine time for inference and benchmarking. Longer-term product work continues after this milestone.
 
 ### Financial constraints
 
@@ -1467,127 +1461,16 @@ Do not attempt P2 or P3 features before the core MVP is working.
 
 ---
 
-## 23. Initial five-day development roadmap
+## 23. Ten-day development roadmap
 
-Plan approximately four hours of active development per day.
+Use [ROADMAP.md](ROADMAP.md) for the dated checklist, time allocations, recovery decisions and handoff log. Use [PLAN.md](PLAN.md) for experimental criteria and the release scope.
 
-Training jobs may run separately when practical.
+- **17–19 December** — Verify Windows hardware, run the 200-question pilot, prepare paired data and freeze a trained routing policy.
+- **20–21 December** — Integrate the first backend and evaluate the frozen policy on held-out data.
+- **22–24 December** — Verify both backends, reliability, security, load and containerization.
+- **25–26 December** — Rehearse installation, fix blockers, complete documentation and verify the release candidate.
 
-### Day 1 — Architecture, data and gateway foundation
-
-Tasks:
-
-- Review requirements.
-- Inspect hardware capabilities.
-- Select the initial dataset.
-- Confirm dataset licensing.
-- Select the initial model pair.
-- Create the repository.
-- Configure the Python environment.
-- Create the basic FastAPI application.
-- Define request and response schemas.
-- Implement the provider abstraction.
-- Implement initial provider adapters.
-- Establish mock-provider tests.
-
-Deliverables:
-
-- Working project foundation.
-- Confirmed dataset and model pair.
-- Tested basic API integration.
-- Documented architecture decisions.
-
-### Day 2 — Machine learning router
-
-Tasks:
-
-- Implement dataset preprocessing.
-- Generate and cache prompt embeddings.
-- Create reproducible train/validation/test splits.
-- Implement baseline classifiers.
-- Implement the small neural network.
-- Train the first router.
-- Evaluate initial results.
-- Save the checkpoint and training configuration.
-
-Deliverables:
-
-- Working training pipeline.
-- First trained model.
-- Baseline metrics.
-- Initial evaluation results.
-
-### Day 3 — Intelligent gateway integration
-
-Tasks:
-
-- Integrate the trained router into FastAPI.
-- Implement model eligibility.
-- Implement routing thresholds.
-- Implement manual model selection.
-- Implement fallback handling.
-- Implement basic authentication.
-- Add request metadata logging.
-- Add end-to-end tests.
-
-Deliverables:
-
-- Working intelligent routing API.
-- Validated routing decisions.
-- Tested failure handling.
-- End-to-end request flow.
-
-### Day 4 — Benchmarking and reliability
-
-Tasks:
-
-- Complete held-out routing evaluation.
-- Compare routing strategies.
-- Evaluate quality-cost trade-offs.
-- Run gateway latency benchmarks.
-- Run basic concurrency tests.
-- Test provider failures.
-- Add exact caching if time permits.
-- Fix correctness and security issues.
-
-Deliverables:
-
-- Reproducible benchmark report.
-- Raw experimental results.
-- Benchmark charts.
-- Tested gateway behavior.
-
-### Day 5 — Release and developer onboarding
-
-Tasks:
-
-- Complete README and architecture documentation.
-- Document API usage.
-- Provide Docker setup.
-- Create integration examples.
-- Configure GitHub Actions.
-- Publish an initial release.
-- Deploy a public demo if hosting permits.
-- Build a minimal dashboard or playground if time permits.
-- Record a short demonstration.
-- Invite initial external developers.
-
-Deliverables:
-
-- InferGate v0.1.
-- Usable developer integration.
-- Public repository or documented release.
-- Model checkpoint.
-- Evaluation report.
-- Demo and documentation.
-
-### Sprint rule
-
-The five-day schedule is a planning target, not a reason to release incomplete software.
-
-If development takes longer than expected, postpone optional features and frontend work.
-
-Do not sacrifice model evaluation, testing or correctness.
+Keep the deadline fixed and report outstanding mandatory work honestly. Public deployment, promotion and optional features are outside this sprint.
 
 ---
 
@@ -1997,7 +1880,7 @@ Success is measured by correctness, usefulness, technical depth, reliability and
 
 ---
 
-## 32. Immediate next task
+## 32. Initial planning task (completed)
 
 Do not begin by generating the entire project blindly.
 

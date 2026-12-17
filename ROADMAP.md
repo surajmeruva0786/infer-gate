@@ -1,0 +1,94 @@
+# InferGate v0.1 | 10-day delivery schedule
+
+**Deadline: Saturday, 26 December 2026, 10 PM IST.** Day 1 is Thursday, 17 December. This schedule assumes ten consecutive calendar days, including weekends and 25 December. Each daily checkpoint is due by 10 PM IST. Start times are flexible.
+
+**Budget:** 42 active hours for one developer, including two hours reserved for fixes on Day 10. Downloads, data collection and benchmark runs take additional machine time. Estimate them from the pilot and start long jobs before ending each session. Follow [PLAN.md](PLAN.md) for exact experimental and API requirements.
+
+**Finish line:** A fresh checkout can run a self-hosted v0.1 release candidate with an authenticated gateway, a reproducible trained router for short English science quizzes, manual chat, two tested local backends and an honest benchmark report. Public launch and external adoption are separate milestones.
+
+## Daily checklist
+
+Tick a day only after verifying its exit check. If blocked, record the blocker and continue independent work. Add one row to the handoff log per session with the commit or artifact path, actual hours, tests run and next action.
+
+### Day 1 · Thu 17 Dec · 5 hours
+
+- **1h** Inspect the Windows PC, GPU driver, memory and storage. Verify available tools. Set up a Python environment, lockfile, ignore rules and an external data directory.
+- **2h** Verify ARC and model revisions, licenses and checksums. Load both Qwen files in llama.cpp. Build a resumable collector and test option mapping, scoring and restart behavior.
+- **2h** Run the 200-question training pilot, repeat 20 pairs and record timings, memory, parse failures and directional wins. Apply the pilot criteria in PLAN.md section 3.
+- [ ] **Exit:** DEVELOPMENT.md contains working PowerShell setup steps. BENCHMARKS.md records the pilot decision and measured collection estimate. Start train and validation collection only on a pass.
+
+### Day 2 · Fri 18 Dec · 4 hours
+
+- **1.5h** Verify paired outcomes and missing records. Audit split overlap and near-duplicates, save the split manifest and exclude test labels from development.
+- **1h** Cache frozen embeddings, measure truncation and encoding time, and test transformation parity.
+- **1.5h** Run constant, random, length, TF-IDF and MiniLM linear baselines plus the oracle on development data.
+- [ ] **Exit:** Reproducible counts and baseline table show the available improvement and measured routing overhead. No test outcomes used.
+
+### Day 3 · Sat 19 Dec · 4 hours
+
+- **2h** Train the three-class MLP across the planned seeds, compare length features, save curves and inspect failures.
+- **1h** Choose the model, threshold and simple comparator on validation. Check feasibility of the 50% large-call budget.
+- **1h** Export the bundle, verify reload parity and freeze the evaluation manifest. Start held-out generation only after the freeze.
+- [ ] **Exit:** A fresh process reproduces the same decisions. MODEL_CARD.md records the selected policy and limitations. The frozen configuration has a checksum.
+
+### Day 4 · Sun 20 Dec · 4 hours
+
+- **1h** Implement FastAPI lifecycle, health, readiness, model registry and strict request validation.
+- **2h** Add authentication and the llama.cpp adapter. Connect manual chat and automatic quiz routing to the same feature code used offline.
+- **1h** Exercise the API with real requests and tests for unsupported inputs, missing artifacts and ineligible models.
+- [ ] **Exit:** An authenticated manual chat and an automatic quiz request both return normalized responses with actual model IDs. Invalid requests fail safely.
+
+### Day 5 · Mon 21 Dec · 4 hours
+
+- **2h** Run the frozen held-out evaluation. Calculate matched-share comparisons, paired confidence intervals, accuracy loss, coverage and error slices.
+- **1h** Save non-sensitive results, plots and limitations in BENCHMARKS.md. Keep the threshold fixed even if results disappoint.
+- **1h** Demonstrate the full request path and compare online decisions with offline replay. Document the flow in ARCHITECTURE.md.
+- [ ] **Exit:** The first end-to-end demo and held-out report are reproducible. The final auto recommendation still depends on measured latency.
+
+### Day 6 · Tue 22 Dec · 4 hours
+
+- **1.5h** Import the pinned files into Ollama and implement native request and response handling.
+- **1h** Compare 50 training items per model across both runtimes. Record any differences.
+- **1.5h** Enforce the overall deadline, classify errors and implement one eligible opt-in fallback. Test refusal, permanent failure and ambiguous timeouts.
+- [ ] **Exit:** Both adapters pass live local smoke tests. A controlled outage demonstrates bounded recovery without silently changing a manual selection.
+
+### Day 7 · Wed 23 Dec · 4 hours
+
+- **1.5h** Finish size limits, per-key quotas, concurrency controls, redacted JSON logs and safe error handling.
+- **1.5h** Test authentication, privacy, model eligibility, retries, cancellation and client compatibility. Add curl and OpenAI Python examples.
+- **1h** Configure CI for lint, tests, tiny training smoke, artifact parity and dependency audit. Prepare benchmark commands and trial-run each workload.
+- [ ] **Exit:** Local checks pass without cloud keys. Freeze features and start the full timing, load and fault-injection runs on an otherwise idle machine.
+
+### Day 8 · Thu 24 Dec · 5 hours
+
+- **2h** Verify the section 6 benchmark matrix, repeat failed measurements and separate real inference from synthetic load. Record hardware, sample sizes, p50/p95/p99 where applicable, throughput and recovery.
+- **1h** Apply the release decision rule, compare end-to-end time with always-large and finish the model card and report.
+- **2h** Build the non-root gateway image, mount artifacts read-only, add the CPU Compose path and CI image build. Start a clean build.
+- [ ] **Exit:** Results support a documented recommendation or an experimental-only designation. The container builds and starts with the documented configuration.
+
+### Day 9 · Fri 25 Dec · 4 hours
+
+- **2h** Install from a clean checkout. Exercise the Windows host and CPU container paths, model setup, readiness, authenticated calls and failure handling.
+- **1h** Fix installation or release blockers and repeat failed checks. Verify that secrets, weights, raw data and private request content are excluded from release artifacts.
+- **1h** Finish README, setup, architecture, attribution, security guidance, known limitations and changelog.
+- [ ] **Exit:** A developer can reproduce the quick start without undocumented local state. List any remaining blockers for Day 10.
+
+### Day 10 · Sat 26 Dec · 4 hours
+
+- **2h reserved** Fix outstanding blockers and rerun affected tests. If unused, repeat the clean-install rehearsal.
+- **1h** Run final lint, tests, training smoke, image and API checks. Verify the checkpoint checksum, report links and examples.
+- **1h** Review PLAN.md section 8 and PROJECT_CONTEXT.md sections 22 and 24. Record the candidate commit, evidence and limitations in the handoff log. Prepare local release notes.
+- [ ] **Exit by 10 PM IST:** Mark the candidate ready only when every mandatory check passes. Otherwise record an incomplete milestone with remaining tasks and estimates. Publication and outreach require separate authorization.
+
+## If the schedule slips
+
+- **Pilot fails:** Allow one documented formatting or measurement correction. If it still fails, stop full collection and review the model pair with the owner. Continue independent API, adapter, testing and packaging work. Never substitute mock results for the trained router.
+- **Collection runs long:** Resume from checkpoints and move Day 4 API work forward. Keep the dependency order of data audit, training, policy freeze and held-out evaluation. Use the two-hour reserve for overruns.
+- **Learned routing underperforms:** Keep it opt-in and experimental, recommend manual selection and report the outcome. A negative result can still meet the engineering milestone.
+- **Time is short:** Defer dashboard, caching, cloud integration, a dedicated SDK, streaming, public demo and launch. Preserve the tests, paired evaluation and both real adapters.
+
+## Handoff log
+
+| Date | Verified work or blocker | Active hours | Evidence | Next action |
+|---|---|---:|---|---|
+| 17 Dec | Planning complete, implementation pending | — | [Technical plan](PLAN.md) | Check Windows hardware and start Day 1 |

@@ -4,4 +4,6 @@ Read [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) before planning or changing the pr
 
 Follow sections 29 and 30 for collaboration and documentation.
 
-Section 32 planning is complete. Read [PLAN.md](PLAN.md) for the approved scope and Windows handoff. The plan supersedes the original brief where they differ. Check repository progress before continuing. The next milestone is the Day 1 hardware check and 200-question pilot on the Windows PC.
+Section 32 planning is complete. Read [PLAN.md](PLAN.md) for the approved scope and Windows handoff. The plan supersedes the original brief where they differ. Read [ROADMAP.md](ROADMAP.md) for the 17–26 December 2026 schedule. The release candidate is due 26 December at 10 PM IST.
+
+Check Git status and the handoff log before continuing. Resume at the first unfinished checkpoint, starting with the Windows hardware check and 200-question pilot. Update the daily checklist and handoff log with verified results, blockers and next steps after each session.
