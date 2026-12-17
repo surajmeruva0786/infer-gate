@@ -8,7 +8,9 @@ The first user is a developer building a quiz or study app who wants to run a sm
 
 ## Windows handoff
 
-Planning is complete. No dependencies were installed, model files downloaded, or experiments run during planning. Check the [handoff log](ROADMAP.md#handoff-log) before starting work on Windows.
+**17 December implementation record** — The four setup steps below are complete. [Day 1 results](BENCHMARKS.md) establish the canonical collection settings. The original free-text pilot failed the parse threshold. The one allowed correction restricts greedy generation to a single displayed choice letter using a per-item grammar. Apply this to both candidates in sections 3 and 5, including automatic serving and parity tests. Keep manual chat unrestricted by this grammar. Verify equivalent constraints separately before treating Ollama as eligible for automatic fallback. The acceptance thresholds and release criteria remain unchanged.
+
+The original planning session ended before installation or experiments. Check the [handoff log](ROADMAP.md#handoff-log) for current progress.
 
 1. Check the GPU model, dedicated VRAM, driver, CPU, RAM and available disk space. Verify acceleration separately for llama.cpp and PyTorch. Use CUDA only if supported.
 2. Check Python, uv, llama.cpp, Ollama and Docker availability. Record the actual setup and PowerShell instructions in DEVELOPMENT.md as work proceeds.

@@ -14,7 +14,9 @@
 
 **Organization:** Orbis Systems
 
-**Current status:** Technical plan approved. Follow the [10-day roadmap](ROADMAP.md) for progress and deadlines and [PLAN.md](PLAN.md) for the Windows setup and technical decisions. These supersede earlier proposals in this brief.
+**Current status as of 17 December 2026** — Day 1 passed. The [Windows pilot](BENCHMARKS.md) used local Qwen2.5 Instruct 0.5B and 1.5B models on 200 ARC training questions. After one decoding correction, both returned valid letters on all questions. Training and validation collection started. Its completion and the split audit remain Day 2 checks. No router has been trained or evaluated on held-out answers.
+
+Follow the [10-day roadmap](ROADMAP.md) and [approved plan](PLAN.md) where they supersede this original brief. See [setup and resume instructions](DEVELOPMENT.md), [implemented architecture](ARCHITECTURE.md), [model card](MODEL_CARD.md) and [changelog](CHANGELOG.md).
 
 ---
 
@@ -59,7 +61,13 @@ The project should eventually be impressive enough to serve as the primary flags
 
 ## 3. Available resources and constraints
 
-### Primary development machine
+### Verified Windows environment · 17 December 2026
+
+Windows is the primary v0.1 machine. The Intel Xeon W-2133 has six cores, with 15.7 GiB usable system RAM. The NVIDIA Quadro P1000 has 4,096 MiB dedicated memory and driver 581.80. System PyTorch and llama.cpp both exercised CUDA. Drive F had about 929 GB free at setup. Local assets and results live in `F:\infergate-data` outside the repository.
+
+### Original machine assumptions (superseded for v0.1)
+
+#### Primary development machine
 
 - MacBook.
 - Used for software development.
@@ -70,7 +78,7 @@ The project should eventually be impressive enough to serve as the primary flags
 - Documentation.
 - Testing.
 
-### Secondary machine
+#### Secondary machine
 
 - Windows PC.
 - GPU: Exact model currently unknown.

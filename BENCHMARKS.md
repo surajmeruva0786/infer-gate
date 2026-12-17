@@ -16,7 +16,7 @@ Restrict greedy decoding to one of the displayed letters through llama.cpp gramm
 
 ## Corrected run · pass
 
-Configuration 81dcb7928e622e9a1a7ebe70797729ab834890a17e8653b2d233ae7000f1106a. All 200 pairs completed (minimum 98%). Both models parsed 200/200 (minimum 95%). There were 69 correctness disagreements (minimum 20). The large model alone answered 62 correctly, small alone 7, both 110 and neither 21. Each model repeated 20/20 exact outputs. All 440 requests together took 59.44 seconds in client calls, with no retries or missing results.
+Configuration `81dcb7928e622e9a1a7ebe70797729ab834890a17e8653b2d233ae7000f1106a`. All 200 pairs completed (minimum 98%). Both models parsed 200/200 (minimum 95%). There were 69 correctness disagreements (minimum 20). The large model alone answered 62 correctly, small alone 7, both 110 and neither 21. Each model repeated 20/20 exact outputs. All 440 requests together took 59.44 seconds in client calls, with no retries or missing results.
 
 | Qwen | Correct | Mean ms | Median ms | Peak working set MiB |
 |---|---:|---:|---:|---:|
@@ -25,4 +25,12 @@ Configuration 81dcb7928e622e9a1a7ebe70797729ab834890a17e8653b2d233ae7000f1106a. 
 
 A device sample during collection showed 2,311 MiB used across the system and 73% GPU utilization. The warm mean difference was 107.28 ms. A four-thread CPU MiniLM ONNX probe averaged 7.15 ms for tokenization, encoding and normalized pooling over 200 prompts after five warm-ups. This suggests room for routing. It excludes the trained classifier and gateway. The probe overlapped the original pilot. No held-out or end-to-end benefit is established.
 
-Proceed with 3,344 training and 867 validation pairs. Reuse 200 corrected pairs. At 0.27566 seconds per pair, 4,011 remaining pairs imply about 18.4 minutes of calls excluding startup, storage and retries. Do not generate test answers before policy freeze.
+## Development collection started
+
+| Split | Original | Exact exclusions | Near exclusions | Retained |
+|---|---:|---:|---:|---:|
+| Train | 3,370 | 25 | 1 | 3,344 (2,234 Easy, 1,110 Challenge) |
+| Validation | 869 | 2 | 0 | 867 (570 Easy, 297 Challenge) |
+| Test stems only | 3,548 | 8 | 3 | 3,537 |
+
+Counts come from the preliminary manifest. No invalid development items were flagged. Reusing 200 corrected pairs left 4,011 new pairs at launch. At 0.27566 seconds per pair, that implies about 18.4 minutes of calls excluding startup, storage and retries. Verify actual completion separately. Do not generate test answers before policy freeze.

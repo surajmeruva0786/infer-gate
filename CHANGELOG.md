@@ -1,0 +1,9 @@
+# Changelog
+
+## Unreleased · 17 December 2026
+
+Day 1 implementation in `1fa15e1` established the Windows environment, locked collection and probe dependencies, verified assets, added preliminary split filtering, resumable paired inference and pilot reporting.
+
+The original pilot failed the format threshold. One correction constrained generation to displayed letters. The corrected run passed with 200 complete pairs, 69 disagreements and exact output matches on all 20 repeated pairs for each model. Training and validation collection began. The [benchmark report](BENCHMARKS.md) keeps both runs separate.
+
+Four tests cover choice mapping and parsing, restart behavior, transport failure and constrained requests. Ruff passed. Day 2 starts with [collection verification](DEVELOPMENT.md#checking-development-collection).

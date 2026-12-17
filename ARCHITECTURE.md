@@ -1,0 +1,13 @@
+# InferGate architecture · Day 1
+
+The implemented path collects paired answers offline on Windows. The gateway, trained router, Ollama adapter and container remain planned in [PLAN.md](PLAN.md).
+
+1. [assets.py](assets.py) pins ARC Parquet files, Qwen GGUFs and llama.cpp b13418 archives. Downloads and extracted binaries stay in the external data directory.
+2. [arc.py](arc.py) reads test IDs and question stems first, then validation and training rows. It filters overlapping stems, writes split.json, maps option labels by position and keeps the answer key separate from the prompt. The pilot samples 100 training rows per subset with seed 17.
+3. [collect.py](collect.py) starts two local llama.cpp processes on 127.0.0.1 ports 18320 (0.5B) and 18321 (1.5B). It checks template equality and warms each model. Both see the same rendered item in alternating order. A grammar derived from the displayed letters limits output. The parser accepts one valid uppercase letter with optional terminal punctuation and surrounding whitespace.
+4. Each configuration has a JSON manifest and SQLite database named by its SHA-256 digest. The configuration includes asset pins, server arguments, binary, template, decoding settings, renderer and split hashes. The calls table uses item, repeat and model index as its key. Results contain status, attempt count and elapsed time. Completed calls also store usage, parsed letter, correctness and an output hash. Restart skips existing keys, including recorded failures.
+5. [report.py](report.py) checks the split digest and summarizes pilot IDs. [probe.py](probe.py) separately times CPU MiniLM encoding. Neither selects a deployment policy.
+
+## Boundaries for integration
+
+SQLite is an offline experiment store. Keep it out of the serving path. Share rendering and decoding constraints between evaluation and automatic serving. Keep failures distinct from wrong answers. Moving or editing arc.py can change the configuration digest if the file bytes change. Verify the intended dataset and run before resuming. See [development](DEVELOPMENT.md) and [benchmarks](BENCHMARKS.md).

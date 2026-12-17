@@ -19,6 +19,8 @@ Tick a day only after verifying its exit check. If blocked, record the blocker a
 
 ### Day 2 · Fri 18 Dec · 4 hours
 
+Start with the [read-only collection check](DEVELOPMENT.md#checking-development-collection). Verify the corrected run only. The repeat rows are excluded from the expected 3,344 training and 867 validation pairs.
+
 - **1.5h** Verify paired outcomes and missing records. Audit split overlap and near-duplicates, save the split manifest and exclude test labels from development.
 - **1h** Cache frozen embeddings, measure truncation and encoding time, and test transformation parity.
 - **1.5h** Run constant, random, length, TF-IDF and MiniLM linear baselines plus the oracle on development data.
@@ -93,3 +95,4 @@ Tick a day only after verifying its exit check. If blocked, record the blocker a
 |---|---|---:|---|---|
 | 17 Dec | Planning complete, implementation pending | — | [Technical plan](PLAN.md) | Check Windows hardware and start Day 1 |
 | 17 Dec | Day 1 passed after one letter-grammar correction. 200 pairs, 20 repeats, 69 disagreements. Four tests and Ruff passed. Development collection running, test generation locked. | ~0.16 h elapsed (21:50–21:59 IST) | [Pilot](BENCHMARKS.md), F:\infergate-data\development.log, 81dcb792*.sqlite | Verify all 4,211 development pairs and audit exclusions on Day 2. Resume with collect.py --dev if interrupted. |
+| 17 Dec | Documentation checkpoint at 22:02 IST. Corrected database had 200 training and 668 validation pairs complete, zero recorded missing calls. Collection in progress. Rechecked both pilot reports, manifest hashes, four tests and Ruff. | ~0.03 h elapsed | Implementation `1fa15e1`, [architecture](ARCHITECTURE.md), [model card](MODEL_CARD.md), [changelog](CHANGELOG.md) | Check current counts before resuming. Audit the 35 exact and 4 near exclusions. Keep test outcomes locked. |

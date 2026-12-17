@@ -1,5 +1,38 @@
 # Windows pilot
 
+## Checking development collection
+
+For the existing Day 1 run, check progress before running any setup commands. Run this read-only query in PowerShell from the repository root with the default data directory. SQLite may need permission to access its shared-memory files.
+
+```powershell
+Get-Content F:\infergate-data\development.log -Tail 3
+@'
+import json, sqlite3
+from assets import ROOT, digest
+tag = "81dcb7928e622e9a1a7ebe70797729ab834890a17e8653b2d233ae7000f1106a"
+config = ROOT / (tag + ".json")
+assert digest(config) == tag
+assert json.loads(config.read_text())["split"] == digest(ROOT / "split.json")
+items = json.loads((ROOT / "split.json").read_text())["dev"]
+assert len(set(items)) == len(items) == 4211
+path = ROOT / (tag + ".sqlite")
+with sqlite3.connect(path.as_uri() + "?mode=ro", uri=True) as db:
+    rows = {k: json.loads(v) for k, v in db.execute("SELECT id,result FROM calls")}
+for split in ("train", "validation"):
+    ids = [k for k in items if k.startswith(split + "/")]
+    pairs = [[rows.get(f"{k}:0:{i}", {}) for i in (0, 1)] for k in ids]
+    done = sum(all(r.get("status") == "ok" for r in pair) for pair in pairs)
+    missing = sum(r.get("status") == "missing" for pair in pairs for r in pair)
+    print(split, done, "complete pairs of", len(ids), "missing calls", missing)
+'@ | .venv\Scripts\python -
+```
+
+The collector visits validation first, then training. The 200 corrected pilot pairs already count toward training. The log prints every 20 items and includes skipped items. Use the database to verify completion. Expect 4,211 unique complete pairs, or 8,422 primary calls, plus 40 repeat calls. The pilot report alone cannot verify this. An absent row may still be pending. A recorded missing call exhausted its retry and needs separate review.
+
+If incomplete, check for a running collector with `Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object CommandLine -Match 'collect\.py'`. Only if stopped, resume with `.venv\Scripts\python -u collect.py --dev *> F:\infergate-data\resume.log`. Verify the printed configuration matches the tag above. Never merge the original `f6c72872` results into this run. Preserve the database and its WAL files together while active.
+
+## Fresh setup and pilot reproduction
+
 Tested on Windows x64 with Python 3.11.9, uv 0.9.27, curl.exe and NVIDIA driver 581.80. Use PowerShell from the repository root. Choose a private directory outside Git. Keep the loopback ports 18320 and 18321 free. The temporary llama.cpp servers have no authentication. Use a trusted workstation and avoid untrusted web pages while running.
 
 ```powershell
