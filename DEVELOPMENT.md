@@ -1,4 +1,4 @@
-# Windows pilot
+# Windows development and reproduction
 
 ## Checking development collection
 
@@ -51,3 +51,37 @@ uv sync --locked --extra collection --extra probe --python (Get-Command python).
 After a documented pass only, run `.venv\Scripts\python -u collect.py --dev` to reuse the corrected pilot and collect remaining training and validation outputs. Test generation is unavailable by design. Run one collector at a time. Keep source line endings unchanged for identical renderer hashes.
 
 The system Python CUDA smoke test used existing PyTorch 2.6.0+cu124. Training dependencies are separate from this environment. Ollama CLI 0.32.5 was installed with no server connected. Docker CLI 29.1.5 was present. Neither backend was exercised in this pilot. The CPU timing probe uses ONNX Runtime and a pinned MiniLM tokenizer. It does not measure a trained policy.
+
+## Day 2 reproduction
+
+### Reuse the completed run
+
+The existing files are under `F:\infergate-data`. Run this read-only check before rebuilding anything. It verifies that the cache matches the saved run. The full baseline script also compares each key against the rendered prompt and pinned encoder revision.
+
+```powershell
+$root = 'F:\infergate-data'
+$run = Get-Content -Raw (Join-Path $root 'day2.json') | ConvertFrom-Json
+$cache = Join-Path $root "features-$($run.config).npz"
+if ((Get-FileHash -Algorithm SHA256 -LiteralPath $cache).Hash -ne $run.cache) {
+    throw 'Feature cache differs from the recorded Day 2 run'
+}
+$run.correct
+```
+
+The NPZ contains 4,211 rows in manifest order. Load `keys`, `vectors`, `lengths` and `times` with NumPy using `allow_pickle=False`. The scalar `mean` and `std` apply to natural log wordpiece counts. Obtain labels from `development.load()`. Never assume the first 3,344 rows are training examples. Rebuilding replaces the timing samples and changes the file digest. Preserve the previous cache and report together if comparing runs.
+
+### Rebuild the development results
+
+Use the corrected completed database and the verified MiniLM files from the probe. Run from the repository root in PowerShell with write access to the external directory.
+
+```powershell
+uv sync --locked --all-extras
+.venv\Scripts\python development.py
+.venv\Scripts\python features.py
+.venv\Scripts\python baselines.py
+.venv\Scripts\python -m pytest -q
+.venv\Scripts\ruff check .
+.venv\Scripts\ruff format --check .
+```
+
+The feature build rechecks the database and replaces the local features-81dcb792…npz cache. Skip it to reuse existing embeddings. The baseline run verifies row alignment, normalization, scaling and inference parity, then writes day2.json and day2-timing.npz under INFERGATE_DATA. It fits linear models in memory. The split arrays in day2.json contain total, small correct, large correct, losses, ties and wins in that order. Never substitute the unconstrained database.

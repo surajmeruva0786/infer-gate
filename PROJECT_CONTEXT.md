@@ -14,7 +14,9 @@
 
 **Organization:** Orbis Systems
 
-**Current status as of 17 December 2026** — Day 1 passed. The [Windows pilot](BENCHMARKS.md) used local Qwen2.5 Instruct 0.5B and 1.5B models on 200 ARC training questions. After one decoding correction, both returned valid letters on all questions. Training and validation collection started. Its completion and the split audit remain Day 2 checks. No router has been trained or evaluated on held-out answers.
+**Current status as of 19 December 2026** — Days 1 and 2 passed. Corrected local Qwen2.5 Instruct collection yielded 4,211 verified development pairs. The split audit, frozen embeddings and [linear baselines](BENCHMARKS.md) are complete. Day 3 neural training and policy freeze remain pending. Test outcomes are locked.
+
+The strongest linear model ranked 433 of 867 validation questions for escalation and reached 75.66% accuracy. Longest-first reached 75.03% and always-large reached 83.85%. Day 3 must compare learned policies against these baselines and select a threshold that works on individual requests. The release recommendation remains open.
 
 Follow the [10-day roadmap](ROADMAP.md) and [approved plan](PLAN.md) where they supersede this original brief. See [setup and resume instructions](DEVELOPMENT.md), [implemented architecture](ARCHITECTURE.md), [model card](MODEL_CARD.md) and [changelog](CHANGELOG.md).
 

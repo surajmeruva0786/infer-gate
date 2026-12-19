@@ -8,6 +8,8 @@ The first user is a developer building a quiz or study app who wants to run a sm
 
 ## Windows handoff
 
+**19 December implementation record** — [Day 2](BENCHMARKS.md#day-2--development-results--19-december-2026) completed the development audit and validation rankings. The frozen encoder uses the pinned MiniLM ONNX export on CPU with mean pooling and L2 normalization. Keep this feature path for the neural comparison. Verify parity before switching encoder runtimes. Longest-first led the simple comparators. The 433-call rankings used the whole validation batch, so Day 3 still needs to select and freeze a per-request threshold under section 4. Section 6 release criteria remain unchanged.
+
 **17 December implementation record** — The four setup steps below are complete. [Day 1 results](BENCHMARKS.md) establish the canonical collection settings. The original free-text pilot failed the parse threshold. The one allowed correction restricts greedy generation to a single displayed choice letter using a per-item grammar. Apply this to both candidates in sections 3 and 5, including automatic serving and parity tests. Keep manual chat unrestricted by this grammar. Verify equivalent constraints separately before treating Ollama as eligible for automatic fallback. The acceptance thresholds and release criteria remain unchanged.
 
 The original planning session ended before installation or experiments. Check the [handoff log](ROADMAP.md#handoff-log) for current progress.

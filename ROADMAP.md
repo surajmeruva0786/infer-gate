@@ -24,9 +24,11 @@ Start with the [read-only collection check](DEVELOPMENT.md#checking-development-
 - **1.5h** Verify paired outcomes and missing records. Audit split overlap and near-duplicates, save the split manifest and exclude test labels from development.
 - **1h** Cache frozen embeddings, measure truncation and encoding time, and test transformation parity.
 - **1.5h** Run constant, random, length, TF-IDF and MiniLM linear baselines plus the oracle on development data.
-- [ ] **Exit:** Reproducible counts and baseline table show the available improvement and measured routing overhead. No test outcomes used.
+- [x] **Exit verified 19 December:** [Development counts, validation baselines and routing overhead](BENCHMARKS.md#day-2--development-results--19-december-2026) reproduced without test outcomes.
 
 ### Day 3 · Sat 19 Dec · 4 hours
+
+**Carryover from Day 2** — [Verify the saved cache](DEVELOPMENT.md#reuse-the-completed-run) before fitting. Use seeds 17, 29 and 43. Compare embeddings alone and with standardized log length. Longest-first is the leading simple comparator. Record the selected comparator and actual threshold decisions in the freeze manifest.
 
 - **2h** Train the three-class MLP across the planned seeds, compare length features, save curves and inspect failures.
 - **1h** Choose the model, threshold and simple comparator on validation. Check feasibility of the 50% large-call budget.
@@ -96,3 +98,5 @@ Start with the [read-only collection check](DEVELOPMENT.md#checking-development-
 | 17 Dec | Planning complete, implementation pending | — | [Technical plan](PLAN.md) | Check Windows hardware and start Day 1 |
 | 17 Dec | Day 1 passed after one letter-grammar correction. 200 pairs, 20 repeats, 69 disagreements. Four tests and Ruff passed. Development collection running, test generation locked. | ~0.16 h elapsed (21:50–21:59 IST) | [Pilot](BENCHMARKS.md), F:\infergate-data\development.log, 81dcb792*.sqlite | Verify all 4,211 development pairs and audit exclusions on Day 2. Resume with collect.py --dev if interrupted. |
 | 17 Dec | Documentation checkpoint at 22:02 IST. Corrected database had 200 training and 668 validation pairs complete, zero recorded missing calls. Collection in progress. Rechecked both pilot reports, manifest hashes, four tests and Ruff. | ~0.03 h elapsed | Implementation `1fa15e1`, [architecture](ARCHITECTURE.md), [model card](MODEL_CARD.md), [changelog](CHANGELOG.md) | Check current counts before resuming. Audit the 35 exact and 4 near exclusions. Keep test outcomes locked. |
+| 19 Dec | Day 2 complete late. All 4,211 pairs verified, no missing calls. Audited 39 exclusions. Cached embeddings and repeated linear comparisons. Seven tests and Ruff passed. Best linear ranking trails always-large by 8.19 points. Day 3 overdue. | ~0.08 h elapsed | [Results](BENCHMARKS.md), F:\infergate-data\day2.json and day2-timing.npz | Train three MLP seeds, compare length variants and freeze the validation policy before test generation. Deadline unchanged. |
+| 19 Dec | Documentation handoff verified at 23:06 IST. Cache digest matched day2.json. Checked 4,211 × 384 vectors, three timing arrays of 200 samples each and local documentation links. | ~0.02 h elapsed | [Cache check](DEVELOPMENT.md#reuse-the-completed-run) and [model card](MODEL_CARD.md) | Reuse the cache for Day 3. No policy has been frozen. |

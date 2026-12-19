@@ -7,3 +7,9 @@ Day 1 implementation in `1fa15e1` established the Windows environment, locked co
 The original pilot failed the format threshold. One correction constrained generation to displayed letters. The corrected run passed with 200 complete pairs, 69 disagreements and exact output matches on all 20 repeated pairs for each model. Training and validation collection began. The [benchmark report](BENCHMARKS.md) keeps both runs separate.
 
 Four tests cover choice mapping and parsing, restart behavior, transport failure and constrained requests. Ruff passed. Day 2 starts with [collection verification](DEVELOPMENT.md#checking-development-collection).
+
+## Unreleased · 19 December 2026
+
+Day 2 verified all 4,211 development pairs and audited exclusions. Added frozen embedding caching, training-only length scaling, validation baselines, routing timing and parity checks. Locked scikit-learn in the analysis extra. See [results](BENCHMARKS.md).
+
+Added tests for matched call budgets, tied scores, forced calls, feature scaling, prompt cache keys and long-input bypass. Seven tests passed across both days. The [Windows handoff](DEVELOPMENT.md#reuse-the-completed-run) includes a read-only cache check.

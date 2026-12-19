@@ -1,6 +1,8 @@
-# InferGate architecture · Day 1
+# InferGate architecture · through Day 2
 
-The implemented path collects paired answers offline on Windows. The gateway, trained router, Ollama adapter and container remain planned in [PLAN.md](PLAN.md).
+The Windows pipeline collects paired answers, builds frozen features and fits linear baselines offline. The serving gateway, deployable router, Ollama adapter and container remain planned in [PLAN.md](PLAN.md).
+
+## Day 1 collection
 
 1. [assets.py](assets.py) pins ARC Parquet files, Qwen GGUFs and llama.cpp b13418 archives. Downloads and extracted binaries stay in the external data directory.
 2. [arc.py](arc.py) reads test IDs and question stems first, then validation and training rows. It filters overlapping stems, writes split.json, maps option labels by position and keeps the answer key separate from the prompt. The pilot samples 100 training rows per subset with seed 17.
@@ -11,3 +13,15 @@ The implemented path collects paired answers offline on Windows. The gateway, tr
 ## Boundaries for integration
 
 SQLite is an offline experiment store. Keep it out of the serving path. Share rendering and decoding constraints between evaluation and automatic serving. Keep failures distinct from wrong answers. Moving or editing arc.py can change the configuration digest if the file bytes change. Verify the intended dataset and run before resuming. See [development](DEVELOPMENT.md) and [benchmarks](BENCHMARKS.md).
+
+## Day 2 offline analysis
+
+| Module | Output consumed by the next stage |
+|---|---|
+| `development.load()` | Ordered tuples of item ID, rendered prompt, small correctness and large correctness. Split and subset stay in the ID. |
+| `features.Encoder.encode()` | Wordpiece count and a unit vector, or no vector above 256 tokens. |
+| `features.assemble()` | 385 floats per eligible item after appending standardized log length to 384 embedding values. |
+| `baselines.gain()` | Probability of a large-only win minus probability of a small-only win. |
+| `baselines.replay()` | Expected correct count at a fixed call budget, accounting for forced calls and ties at the cutoff. |
+
+[development.py](development.py) independently audits the split and corrected SQLite outcomes, returning prompts and paired correctness in manifest order. [features.py](features.py) caches normalized 384-dimensional vectors, prompt and encoder revision hashes, wordpiece counts, timings and training-only length statistics. Above 256 tokens the length mask forces large and excludes the placeholder vector from fitting. [baselines.py](baselines.py) uses these features for validation replay and fresh single-prompt parity checks. No serving process or test generation is involved.

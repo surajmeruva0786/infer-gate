@@ -34,3 +34,38 @@ A device sample during collection showed 2,311 MiB used across the system and 73
 | Test stems only | 3,548 | 8 | 3 | 3,537 |
 
 Counts come from the preliminary manifest. No invalid development items were flagged. Reusing 200 corrected pairs left 4,011 new pairs at launch. At 0.27566 seconds per pair, that implies about 18.4 minutes of calls excluding startup, storage and retries. Verify actual completion separately. Do not generate test answers before policy freeze.
+
+## Day 2 · development results · 19 December 2026
+
+The corrected database passed SQLite integrity, configuration, renderer, manifest and scoring checks. All 8,422 primary calls parsed and scored correctly against their keys, with zero missing calls. The 40 repeat calls matched and were excluded. Rechecking all 35 exact and four near exclusions reproduced the existing split. Manual review confirmed the four near matches differed by minor wording or notation. Nine excluded rows could be compared with another development row. Seven had different answer texts with different choices. No identical choice list had a conflicting key. Where test was involved only IDs and stems were inspected. No test outcomes were generated or used.
+
+| Split | Pairs | Small correct | Large correct | Loss | Tie | Win |
+|---|---:|---:|---:|---:|---:|---:|
+| Training | 3,344 | 2,075 | 2,851 | 158 | 2,252 | 934 |
+| Validation | 867 | 540 | 727 | 42 | 596 | 229 |
+
+Loss and win refer to switching to large. Always predicting a tie gets 596/867 (68.74%) on the three-class task. The routing comparison below measures quiz accuracy instead.
+
+| Validation policy | Large calls | Correct or expected correct | Accuracy |
+|---|---:|---:|---:|
+| Always small | 0 | 540 | 62.28% |
+| Always large | 867 | 727 | 83.85% |
+| Uniform random | 433 | 633.39 | 73.06% |
+| Shortest first | 433 | 616.625 | 71.12% |
+| Longest first | 433 | 650.5 | 75.03% |
+| TF-IDF logistic | 433 | 645 | 74.39% |
+| MiniLM logistic | 433 | 653 | 75.32% |
+| MiniLM plus length logistic | 433 | 656 | 75.66% |
+| Hindsight oracle | 433 | 769 | 88.70% |
+
+These are retrospective rankings with uniform tie breaking in expectation at the cutoff. The oracle alone sees outcomes for ranking. All linear models use multinomial logistic regression (C=1, seed 17) ranked by win probability minus loss probability. TF-IDF uses default word features fit on training only. Length counts MiniLM wordpieces including special tokens. Append standardized natural log length using training statistics only.
+
+The best linear ranking beat longest-first by 0.63 percentage points and trailed always-large by 8.19 points. This exceeds the planned two-point loss tolerance on validation. The oracle shows theoretical headroom. No deployment threshold, held-out conclusion or automatic routing recommendation follows from this comparison.
+
+### Feature and routing time
+
+The [reproduction steps](DEVELOPMENT.md#day-2-reproduction) use the same MiniLM revision as the pilot, `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`. The local `day2.json` records the configuration and cache digests. The arrays in `day2-timing.npz` contain 200 warm measurements in milliseconds for each of `tfidf`, `minilm` and `minilm_length`.
+
+Frozen MiniLM ONNX on four CPU threads averaged 6.28 ms over 4,211 uncached encodings after five warm-ups. Maximum length was 222 of 256 tokens. Zero truncations or bypasses. Cache SHA-256 was `4cb71cdee874281eec349d480f7e0eba9e7596da6f65b006b7173b9e5570aa4e` including timings, which vary on regeneration.
+
+Two runs reproduced the same rankings by correct count. In the second run, fresh single-item features and scores agreed with batch replay within numerical tolerance on 205 validation items. After five warm-ups the first 200 measured items were all Easy, so timings may differ for Challenge. Mean / p95 milliseconds were 1.09 / 1.30 for TF-IDF, 6.24 / 9.00 for MiniLM and 6.22 / 9.00 with length. Both MiniLM paths include the same measured encoding and scaling time plus their own classifier call. These timings exclude gateway and generation. Small timing differences between MiniLM variants are inconclusive.
