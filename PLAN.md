@@ -146,3 +146,7 @@ If methodology changes after test access, disclose it and obtain a fresh holdout
 **Deferred** — Streaming, semantic cache, custom SDK, frontend, PostgreSQL, Redis, multi-tenant credentials, online learning, GPU scheduling and custom inference engines. Proposed code license is Apache 2.0 subject to dependency and distribution review. Exclude the personal project brief and private planning details from any future public distribution unless explicitly cleared.
 
 **Approval covers** the local Qwen/ARC experiment, the ten-day schedule, the conditional release work, and the proposed 50% call budget and two-point tolerance. It does not authorize purchases, public deployment or publishing. If the objective requires general-purpose chat routing or two independent hosted vendors on day one, the dataset, effort and release criteria need to change before implementation.
+
+## Day 3 implementation record · 20 December
+
+The validation winner is frozen MiniLM plus length logistic regression. The neural comparison used the approved three seeds and retained the fixed-seed weights for both widths. The selected threshold achieved 656 correct with 418 large calls on validation. The held-out comparison uses longest-first at the realized share. See the [Day 3 report](BENCHMARKS.md#day-3--policy-selection--20-december-2026).

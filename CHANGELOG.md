@@ -13,3 +13,7 @@ Four tests cover choice mapping and parsing, restart behavior, transport failure
 Day 2 verified all 4,211 development pairs and audited exclusions. Added frozen embedding caching, training-only length scaling, validation baselines, routing timing and parity checks. Locked scikit-learn in the analysis extra. See [results](BENCHMARKS.md).
 
 Added tests for matched call budgets, tied scores, forced calls, feature scaling, prompt cache keys and long-input bypass. Seven tests passed across both days. The [Windows handoff](DEVELOPMENT.md#reuse-the-completed-run) includes a read-only cache check.
+
+## Unreleased · 20 December 2026
+
+Day 3 added CPU PyTorch training across three seeds, validation threshold selection, JSON policy export and a fresh-process decision check. The frozen policy uses MiniLM plus length logistic regression. Added freeze-gated held-out collection and tests for tied scores, forced calls and gain scoring.

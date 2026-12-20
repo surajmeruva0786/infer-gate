@@ -8,6 +8,4 @@ Section 32 planning is complete. Read [PLAN.md](PLAN.md) for the approved scope 
 
 Check Git status and the handoff log before continuing. Resume at the first unfinished checkpoint. Update the daily checklist and handoff log with verified results, blockers and next steps after each session.
 
-Days 1 and 2 passed. Start Day 3 with [verified development features](DEVELOPMENT.md#day-2-reproduction) and the three-seed neural comparison. Use only the corrected configuration beginning with `81dcb792`. Preserve the per-question letter grammar in automatic serving. Keep test outcomes locked until policy freeze. See [architecture](ARCHITECTURE.md), [benchmark evidence](BENCHMARKS.md) and [model status](MODEL_CARD.md).
-
-Reuse the existing cache after checking its digest and row keys. Derive split membership from item IDs. Validation rows precede training rows. Day 2 saved aggregate metrics and timings only for the linear models. Refit any finalist before exporting it and verify that a fresh process reproduces the selected decisions.
+Days 1–3 passed. Start Day 4 with the [verified policy bundle](DEVELOPMENT.md#day-3-training-and-freeze). Integrate the frozen MiniLM plus length logistic policy and preserve the per-question letter grammar from configuration `81dcb792`. Use the frozen longest-first comparator for the held-out analysis. Check the separate held-out database before resuming collection. Keep the frozen threshold fixed. See [architecture](ARCHITECTURE.md), [benchmark evidence](BENCHMARKS.md) and [model status](MODEL_CARD.md).

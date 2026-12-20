@@ -1,3 +1,4 @@
+import argparse
 import hashlib
 import json
 import sqlite3
@@ -72,7 +73,16 @@ def record(db, key, call):
         db.execute("insert into calls values (?,?)", (key, json.dumps(result)))
 
 
-def run(dev=False):
+def run(dev=False, held_out=False):
+    if held_out:
+        from development import TAG
+        from policy import FREEZE, load_frozen
+
+        _, frozen = load_frozen()
+        if frozen["collection"] != TAG or not grammar:
+            raise ValueError(
+                "Held-out collection requires the corrected frozen configuration"
+            )
     verify()
     pilot, all_items = prepare()
     args = ["-c", "2048", "-np", "1", "-ngl", "99", "--host", "127.0.0.1"]
@@ -80,7 +90,8 @@ def run(dev=False):
         processes = []
         templates = []
         for i, size in enumerate(["0.5", "1.5"]):
-            log = stack.enter_context((ROOT / f"{size}.log").open("wb"))
+            log_path = target_log(size, held_out)
+            log = stack.enter_context(log_path.open("wb"))
             p = subprocess.Popen(
                 [
                     server,
@@ -98,7 +109,7 @@ def run(dev=False):
             processes.append(psutil.Process(p.pid))
             for _ in range(180):
                 if p.poll() != None:
-                    raise RuntimeError(f"check {size}.log")
+                    raise RuntimeError(f"Check {log_path}")
                 try:
                     request(i, "health")
                     break
@@ -134,14 +145,22 @@ def run(dev=False):
         )
         tag = hashlib.sha256(config.encode()).hexdigest()
         print(tag, flush=True)
-        (ROOT / f"{tag}.json").write_text(config)
-        db = sqlite3.connect(ROOT / f"{tag}.sqlite")
+        if held_out:
+            if tag != frozen["collection"]:
+                raise ValueError("Live runtime differs from the frozen configuration")
+            target = FREEZE.parent / f"held-out-{digest(FREEZE)}.sqlite"
+        else:
+            (ROOT / f"{tag}.json").write_text(config)
+            target = ROOT / f"{tag}.sqlite"
+        db = sqlite3.connect(target)
         stack.callback(db.close)
         db.execute("pragma journal_mode=wal")
         db.execute("pragma synchronous=normal")
         db.execute("create table if not exists calls(id text primary key,result text)")
         jobs = [(x, 0) for x in (all_items if dev else pilot)]
-        if not dev:
+        if held_out:
+            jobs = [(item, 0) for item in held_out_items()]
+        elif not dev:
             jobs.extend((x, 1) for x in pilot[:20])
         for n, ((key, prompt, letters, answer), repeat) in enumerate(jobs):
             for i in [n % 2, 1 - n % 2]:
@@ -158,5 +177,35 @@ def run(dev=False):
                 )
 
 
+def target_log(size, held_out):
+    return ROOT / (f"held-out-{size}.log" if held_out else f"{size}.log")
+
+
+def held_out_items():
+    import pyarrow.parquet as pq
+
+    from arc import render
+
+    manifest = json.loads((ROOT / "split.json").read_text())
+    excluded = {key for key, _, _ in manifest["removed"]}
+    for subset in ("Easy", "Challenge"):
+        path = ROOT / f"{subset}-test.parquet"
+        for row in pq.read_table(path).to_pylist():
+            key = f"test/{subset}/{row['id']}"
+            if key not in excluded:
+                try:
+                    item = render(row)
+                except ValueError:
+                    print(f"Excluded invalid held-out item {key}", flush=True)
+                    continue
+                yield key, *item
+
+
 if __name__ == "__main__":
-    run(sys.argv[1:] == ["--dev"])
+    parser = argparse.ArgumentParser()
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--dev", action="store_true")
+    mode.add_argument("--held-out", action="store_true")
+    mode.add_argument("--unconstrained", action="store_true")
+    inputs = parser.parse_args()
+    run(inputs.dev, inputs.held_out)

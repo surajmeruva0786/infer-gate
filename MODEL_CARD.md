@@ -1,6 +1,6 @@
 # InferGate router · development evaluation
 
-**19 December 2026** — Linear routers were fitted and evaluated in memory. No deployment threshold, exported checkpoint or held-out metrics exist yet.
+**20 December 2026** — The validation winner and its threshold are frozen. Held-out generation is in progress.
 
 ## Intended use
 
@@ -21,3 +21,7 @@ See [data attribution and limitations](BENCHMARKS.md). Review redistribution rig
 Training included 158 losses, 2,252 ties and 934 wins. Validation included 42 losses, 596 ties and 229 wins. The MiniLM plus length classifier predicted tie as its most likely class on 819 of 867 validation items. Its routing score still distinguishes items by the difference between win and loss probabilities. That score estimates the benefit of escalation, not the probability that an answer is correct.
 
 The data audit and linear fits are complete. See the [validation comparison](BENCHMARKS.md#day-2--development-results--19-december-2026). Frozen MiniLM with log length ranked best among the linear models at 433 large calls. The gap to always-large remains substantial. The 385-input neural network, threshold selection, export and held-out checks remain pending. No candidate has been selected for deployment.
+
+## 20 December · frozen policy
+
+MiniLM with standardized log wordpiece length and multinomial logistic regression won validation. It selected 418 of 867 large calls and correctly answered 656 questions. It escalates at a gain score of 0.22416305865632222 or higher, with a forced large route above 256 wordpieces. The observed share is measured on validation and can drift with prompt mix. The fixed-seed neural checkpoint is available locally for both input widths. See [Day 3 comparison](BENCHMARKS.md#day-3--policy-selection--20-december-2026). Longest-first is the frozen simple comparator. Held-out and live latency evidence are pending.

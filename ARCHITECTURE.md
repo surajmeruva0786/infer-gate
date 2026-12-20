@@ -25,3 +25,7 @@ SQLite is an offline experiment store. Keep it out of the serving path. Share re
 | `baselines.replay()` | Expected correct count at a fixed call budget, accounting for forced calls and ties at the cutoff. |
 
 [development.py](development.py) independently audits the split and corrected SQLite outcomes, returning prompts and paired correctness in manifest order. [features.py](features.py) caches normalized 384-dimensional vectors, prompt and encoder revision hashes, wordpiece counts, timings and training-only length statistics. Above 256 tokens the length mask forces large and excludes the placeholder vector from fitting. [baselines.py](baselines.py) uses these features for validation replay and fresh single-prompt parity checks. No serving process or test generation is involved.
+
+## Day 3 policy
+
+[train_router.py](train_router.py) validates the cached prompts, fits PyTorch networks and refits the three logistic baselines. The candidate bundle stores numeric weights and the threshold in JSON. [policy.py](policy.py) scores normalized features and routes long inputs to large before classification. It loads the pinned encoder once per router instance. A new process checks single-prompt decisions against the validation replay. The freeze links the policy, validation report, neural weights and split by digest. [collect.py](collect.py) uses the same generation configuration for held-out answers and writes a separate database keyed by the freeze digest.

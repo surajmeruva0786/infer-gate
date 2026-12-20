@@ -69,3 +69,23 @@ The [reproduction steps](DEVELOPMENT.md#day-2-reproduction) use the same MiniLM 
 Frozen MiniLM ONNX on four CPU threads averaged 6.28 ms over 4,211 uncached encodings after five warm-ups. Maximum length was 222 of 256 tokens. Zero truncations or bypasses. Cache SHA-256 was `4cb71cdee874281eec349d480f7e0eba9e7596da6f65b006b7173b9e5570aa4e` including timings, which vary on regeneration.
 
 Two runs reproduced the same rankings by correct count. In the second run, fresh single-item features and scores agreed with batch replay within numerical tolerance on 205 validation items. After five warm-ups the first 200 measured items were all Easy, so timings may differ for Challenge. Mean / p95 milliseconds were 1.09 / 1.30 for TF-IDF, 6.24 / 9.00 for MiniLM and 6.22 / 9.00 with length. Both MiniLM paths include the same measured encoding and scaling time plus their own classifier call. These timings exclude gateway and generation. Small timing differences between MiniLM variants are inconclusive.
+
+## Day 3 · policy selection · 20 December 2026
+
+CPU PyTorch trained three seeds for each input width. The same stratified inner split used 2,842 training rows for fitting and 502 for early stopping. The audited development split retains one row per duplicate stem group. AdamW, batch size 64, learning rate 0.001, cross-entropy and patience four on inner loss followed the approved plan. JSON curves include train and inner loss for every epoch. Seed 17 was fixed before fitting for deployment comparison. Seeds 29 and 43 show variation.
+
+| Validation candidate | Correct / 867 | Large calls | Best epoch |
+|---|---:|---:|---:|
+| TF-IDF logistic | 645 | 433 | |
+| MiniLM logistic | 653 | 433 | |
+| MiniLM plus length logistic | 656 | 418 | |
+| MiniLM MLP, seed 17 | 650 | 432 | 6 |
+| MiniLM MLP, seed 29 | 648 | 432 | 9 |
+| MiniLM MLP, seed 43 | 643 | 433 | 7 |
+| MiniLM plus length MLP, seed 17 | 649 | 421 | 9 |
+| MiniLM plus length MLP, seed 29 | 655 | 433 | 9 |
+| MiniLM plus length MLP, seed 43 | 649 | 431 | 10 |
+
+Validation chose the best accuracy within 433 calls. For ties within each model, the threshold search preferred fewer calls. It evaluates midpoints between distinct scores so equal scores receive the same decision. The routing time estimates are CPU feature and classifier measurements for tie breaking. No model tied for first. The selected logistic threshold is **0.22416305865632222** with a large-call rate of **48.21%** and **75.66%** accuracy. The validation gap to always-large was 8.19 percentage points. Longest-first was frozen as the simple comparator based on same-budget validation replay against random and shortest-first.
+
+A fresh process re-encoded every validation prompt and reproduced all 867 decisions. The [freeze and reproduction instructions](DEVELOPMENT.md#day-3-training-and-freeze) record the local files and integrity check. The release decision still depends on paired held-out uncertainty and measured end-to-end time.

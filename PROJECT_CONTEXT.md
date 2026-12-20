@@ -14,9 +14,7 @@
 
 **Organization:** Orbis Systems
 
-**Current status as of 19 December 2026** — Days 1 and 2 passed. Corrected local Qwen2.5 Instruct collection yielded 4,211 verified development pairs. The split audit, frozen embeddings and [linear baselines](BENCHMARKS.md) are complete. Day 3 neural training and policy freeze remain pending. Test outcomes are locked.
-
-The strongest linear model ranked 433 of 867 validation questions for escalation and reached 75.66% accuracy. Longest-first reached 75.03% and always-large reached 83.85%. Day 3 must compare learned policies against these baselines and select a threshold that works on individual requests. The release recommendation remains open.
+**Current status as of 20 December 2026** — Days 1–3 passed. The corrected run yielded 4,211 verified development pairs. Following the neural comparison, validation selected and froze MiniLM plus length logistic regression with 75.66% accuracy and 418 large calls out of 867. A fresh process reproduced every validation decision. Held-out generation started after the freeze. Day 4 gateway integration and Day 5 held-out analysis are pending. The release recommendation remains open. See [benchmark evidence](BENCHMARKS.md).
 
 Follow the [10-day roadmap](ROADMAP.md) and [approved plan](PLAN.md) where they supersede this original brief. See [setup and resume instructions](DEVELOPMENT.md), [implemented architecture](ARCHITECTURE.md), [model card](MODEL_CARD.md) and [changelog](CHANGELOG.md).
 

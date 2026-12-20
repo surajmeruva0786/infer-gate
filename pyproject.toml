@@ -14,9 +14,19 @@ probe = [
 analysis = [
     "scikit-learn>=1.9.1",
 ]
+training = [
+    "torch>=2.16.0",
+]
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff"]
 
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+
 [tool.ruff]
 extend-exclude = ["*.md"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }

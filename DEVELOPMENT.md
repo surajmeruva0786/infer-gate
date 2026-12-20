@@ -85,3 +85,14 @@ uv sync --locked --all-extras
 ```
 
 The feature build rechecks the database and replaces the local features-81dcb792…npz cache. Skip it to reuse existing embeddings. The baseline run verifies row alignment, normalization, scaling and inference parity, then writes day2.json and day2-timing.npz under INFERGATE_DATA. It fits linear models in memory. The split arrays in day2.json contain total, small correct, large correct, losses, ties and wins in that order. Never substitute the unconstrained database.
+
+## Day 3 training and freeze
+
+```powershell
+uv sync --locked --all-extras
+.venv\Scripts\python -u train_router.py --verify
+```
+
+Use `train_router.py` without arguments to train in a fresh data directory that contains the Day 2 assets. The existing freeze prevents an accidental rerun. The verified bundle lives under `F:\infergate-data\day3`. It includes `policy.json`, `freeze.json`, `validation.json` and the two seed-17 weight files. The validation report contains inner split IDs and all six learning curves. The existing freeze SHA-256 is `f003859acbccddc91422edec2cecf09498c34a3c19c75e9ef6b41ee3989b20ee`. Treat the frozen files as immutable for this evaluation.
+
+`collect.py --held-out` checks the freeze and live runtime identity before loading test keys. Its SQLite filename includes the freeze digest. Use the same command to resume after interruption and keep the database, WAL and freeze together. `held-out.log` tracks progress. The first 20-question repeats are confined to the pilot. The held-out job expects up to 3,537 pairs after the stem audit and reports any invalid rows.
