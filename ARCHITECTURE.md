@@ -1,6 +1,6 @@
-# InferGate architecture · through Day 2
+# InferGate architecture · through Day 4
 
-The Windows pipeline collects paired answers, builds frozen features and fits linear baselines offline. The serving gateway, deployable router, Ollama adapter and container remain planned in [PLAN.md](PLAN.md).
+The Windows pipeline collects paired answers, builds frozen features and trains routing models. The FastAPI gateway serves the frozen policy through llama.cpp. The Ollama adapter and container remain planned in [PLAN.md](PLAN.md).
 
 ## Day 1 collection
 
@@ -29,3 +29,7 @@ SQLite is an offline experiment store. Keep it out of the serving path. Share re
 ## Day 3 policy
 
 [train_router.py](train_router.py) validates the cached prompts, fits PyTorch networks and refits the three logistic baselines. The candidate bundle stores numeric weights and the threshold in JSON. [policy.py](policy.py) scores normalized features and routes long inputs to large before classification. It loads the pinned encoder once per router instance. A new process checks single-prompt decisions against the validation replay. The freeze links the policy, validation report, neural weights and split by digest. [collect.py](collect.py) uses the same generation configuration for held-out answers and writes a separate database keyed by the freeze digest.
+
+## Day 4 gateway
+
+[src/infergate/gateway.py](src/infergate/gateway.py) loads the verified policy and an asynchronous HTTP pool through FastAPI lifespan. The gateway validates a capped request body and checks a bearer token against the configured digest. Automatic requests share the ARC renderer and Day 3 scorer. A single semaphore bounds concurrent encoder work. Manual requests target the requested alias. [src/infergate/llama.py](src/infergate/llama.py) checks backend identity and context, tokenizes the formatted prompt and normalizes completion responses. The Windows launcher verifies the runtime and GGUF hashes before opening both loopback deployments. The first adapter is live. Ollama and bounded fallback remain scheduled.

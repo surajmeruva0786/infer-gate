@@ -17,3 +17,7 @@ Added tests for matched call budgets, tied scores, forced calls, feature scaling
 ## Unreleased · 20 December 2026
 
 Day 3 added CPU PyTorch training across three seeds, validation threshold selection, JSON policy export and a fresh-process decision check. The frozen policy uses MiniLM plus length logistic regression. Added freeze-gated held-out collection and tests for tied scores, forced calls and gain scoring.
+
+## Unreleased · 22 December 2026
+
+Day 4 added the authenticated FastAPI gateway, llama.cpp adapter, strict text requests, context checks and Windows launcher. Verified manual and automatic requests with the OpenAI Python client and model discovery with curl. The held-out collection check found 3,537 complete pairs. Twelve automated tests passed.

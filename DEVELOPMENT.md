@@ -48,7 +48,7 @@ uv sync --locked --extra collection --extra probe --python (Get-Command python).
 
 [assets.py](assets.py) checks pinned SHA-256 digests before extracting llama.cpp b13418 and CUDA 12.4 libraries. Both GGUFs include their tokenizer and chat template. The collector checks template equality, records the template and runtime configuration, alternates request order, then repeats the first 20 pairs. Use `collect.py --unconstrained` only to reproduce the original failed format. A separate configuration hash isolates each run. Restart with the same arguments to resume. SQLite stores results by item, repeat and model. A completed malformed output scores zero. A missing response after two attempts remains missing. Logs and manifests live in the external directory. Copy logs before rerunning if needed.
 
-After a documented pass only, run `.venv\Scripts\python -u collect.py --dev` to reuse the corrected pilot and collect remaining training and validation outputs. Test generation is unavailable by design. Run one collector at a time. Keep source line endings unchanged for identical renderer hashes.
+After a documented pass, run `.venv\Scripts\python -u collect.py --dev` to reuse the corrected pilot and collect remaining training and validation outputs. Use the freeze-gated held-out command for test generation. Run one collector at a time. Keep source line endings unchanged for identical renderer hashes.
 
 The system Python CUDA smoke test used existing PyTorch 2.6.0+cu124. Training dependencies are separate from this environment. Ollama CLI 0.32.5 was installed with no server connected. Docker CLI 29.1.5 was present. Neither backend was exercised in this pilot. The CPU timing probe uses ONNX Runtime and a pinned MiniLM tokenizer. It does not measure a trained policy.
 
@@ -96,3 +96,26 @@ uv sync --locked --all-extras
 Use `train_router.py` without arguments to train in a fresh data directory that contains the Day 2 assets. The existing freeze prevents an accidental rerun. The verified bundle lives under `F:\infergate-data\day3`. It includes `policy.json`, `freeze.json`, `validation.json` and the two seed-17 weight files. The validation report contains inner split IDs and all six learning curves. The existing freeze SHA-256 is `f003859acbccddc91422edec2cecf09498c34a3c19c75e9ef6b41ee3989b20ee`. Treat the frozen files as immutable for this evaluation.
 
 `collect.py --held-out` checks the freeze and live runtime identity before loading test keys. Its SQLite filename includes the freeze digest. Use the same command to resume after interruption and keep the database, WAL and freeze together. `held-out.log` tracks progress. The first 20-question repeats are confined to the pilot. The held-out job expects up to 3,537 pairs after the stem audit and reports any invalid rows.
+
+## Day 4 Windows gateway
+
+Run commands from the repository root. Use the pinned runtime, model files and Day 3 artifacts in the external data directory. The launcher uses ports 8000, 18320 and 18321 and shuts down its own processes on exit.
+
+```powershell
+uv sync --locked --all-extras
+.venv\Scripts\python scripts/run_gateway.py --smoke
+```
+
+For an interactive gateway, generate a fresh bearer token in PowerShell and configure its digest before launching. Keep the token available for the calling client.
+
+```powershell
+$infergateToken = .venv\Scripts\python -c "import secrets; print(secrets.token_urlsafe(32))"
+$env:INFERGATE_KEY_SHA256 = $infergateToken | .venv\Scripts\python -c "import hashlib,sys; print(hashlib.sha256(sys.stdin.readline().strip().encode()).hexdigest())"
+.venv\Scripts\python scripts/run_gateway.py
+```
+
+Public endpoints are GET /health and GET /ready. GET /v1/models and POST /v1/chat/completions require bearer authentication. Manual aliases are `qwen2.5-0.5b-instruct` and `qwen2.5-1.5b-instruct`. Text messages accept system, user and assistant roles. Manual max_tokens defaults to 128.
+
+For `infergate/auto`, send one user message with a question followed by consecutive lettered options, one per line. Example content is `Which is a planet?\nA. Earth\nB. Sun`. Omit generation settings or send temperature 0 and max_tokens 8. The receiver appends the training instruction and constructs the letter grammar. Callers are responsible for limiting automatic requests to English quiz items in the trained domain. The adapter checks formatted prompt and output length using the backend's [template and tokenization endpoints](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md).
+
+Both modes accept stream=false. Completions return the actual model, an `x-request-id` and an `x-infergate-routing` header. The initial gateway limits the request body to 64 KiB and has a 30-second deadline. Per-key quotas, generation concurrency, structured logs and alternate-backend retries are scheduled for later checkpoints.

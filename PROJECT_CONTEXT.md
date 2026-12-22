@@ -14,7 +14,7 @@
 
 **Organization:** Orbis Systems
 
-**Current status as of 20 December 2026** — Days 1–3 passed. The corrected run yielded 4,211 verified development pairs. Following the neural comparison, validation selected and froze MiniLM plus length logistic regression with 75.66% accuracy and 418 large calls out of 867. A fresh process reproduced every validation decision. Held-out generation started after the freeze. Day 4 gateway integration and Day 5 held-out analysis are pending. The release recommendation remains open. See [benchmark evidence](BENCHMARKS.md).
+**Current status as of 22 December 2026** — Days 1–4 passed. The frozen MiniLM plus length logistic policy is integrated in the Windows gateway. Authenticated manual chat and automatic quiz routing passed live smoke tests. The held-out database contains all 3,537 expected pairs. Held-out analysis and the release recommendation remain pending. See [benchmark evidence](BENCHMARKS.md).
 
 Follow the [10-day roadmap](ROADMAP.md) and [approved plan](PLAN.md) where they supersede this original brief. See [setup and resume instructions](DEVELOPMENT.md), [implemented architecture](ARCHITECTURE.md), [model card](MODEL_CARD.md) and [changelog](CHANGELOG.md).
 

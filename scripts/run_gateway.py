@@ -1,0 +1,160 @@
+"""Start the verified Windows backends and a loopback gateway from the checkout."""
+
+import argparse
+import hashlib
+import json
+import os
+import secrets
+import subprocess
+import sys
+import tempfile
+import time
+from contextlib import ExitStack
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import httpx
+
+from assets import ROOT, digest
+from policy import load_frozen
+from src.infergate.llama import PAIR
+
+BASE = "http://127.0.0.1:8000"
+
+
+def wait_for(url, process):
+    for _ in range(240):
+        if process.poll() is not None:
+            raise RuntimeError(f"Process exited before {url} became ready")
+        try:
+            if httpx.get(url, timeout=1, trust_env=False).is_success:
+                return
+        except httpx.HTTPError:
+            pass
+        time.sleep(0.5)
+    raise TimeoutError(f"Timed out waiting for {url}")
+
+
+def stop(process):
+    if process.poll() is None:
+        process.terminate()
+        process.wait(timeout=10)
+
+
+def smoke(key):
+    from openai import OpenAI
+
+    use_large = OpenAI(base_url=BASE + "/v1", api_key=key, max_retries=0)
+    manual = use_large.chat.completions.create(
+        model=PAIR[0].alias,
+        messages=[{"role": "user", "content": "Say hello."}],
+        max_tokens=16,
+    )
+    assert manual.model == PAIR[0].alias and manual.choices[0].message.content
+    quiz = use_large.chat.completions.with_raw_response.create(
+        model="infergate/auto",
+        messages=[{"role": "user", "content": "Which is a planet?\nA. Earth\nB. Sun"}],
+    )
+    result = quiz.parse()
+    assert quiz.headers["x-infergate-routing"] == "frozen_policy"
+    assert quiz.headers["x-request-id"] and result.choices[0].message.content in (
+        "A",
+        "B",
+    )
+    from policy import Router
+    from src.infergate.gateway import quiz as render_quiz
+
+    prompt, _ = render_quiz("Which is a planet?\nA. Earth\nB. Sun")
+    router = Router(load_frozen()[0])
+    assert result.model == PAIR[int(router.route(prompt))].alias
+    process = subprocess.run(
+        ["curl.exe", "-fsS", BASE + "/v1/models", "-H", f"Authorization: Bearer {key}"],
+        capture_output=True,
+        check=True,
+        text=True,
+    )
+    assert len(json.loads(process.stdout)["data"]) == 3
+    print("Live manual", manual.model, manual.usage.total_tokens)
+    print(
+        "Live automatic",
+        result.model,
+        result.choices[0].message.content,
+        result.usage.total_tokens,
+    )
+    print(
+        "curl model listing, OpenAI client and offline/online route parity passed",
+        flush=True,
+    )
+
+
+def run(smoke_test):
+    _, freeze = load_frozen()
+    config_path = ROOT / (freeze["collection"] + ".json")
+    config = json.loads(config_path.read_text())
+    executable = ROOT / "b13418" / "llama-server.exe"
+    if (
+        digest(config_path) != freeze["collection"]
+        or digest(executable) != config["binary"]
+    ):
+        raise ValueError("Pinned runtime verification failed")
+    env = os.environ.copy()
+    test_key = secrets.token_urlsafe(32) if smoke_test else None
+    if test_key:
+        env["INFERGATE_KEY_SHA256"] = hashlib.sha256(test_key.encode()).hexdigest()
+    if not env.get("INFERGATE_KEY_SHA256"):
+        raise RuntimeError("Set INFERGATE_KEY_SHA256 before starting the launcher")
+    with ExitStack() as stack:
+        logs = Path(stack.enter_context(tempfile.TemporaryDirectory()))
+        for deployment in PAIR:
+            model_path = ROOT / deployment.file
+            if digest(model_path) != deployment.sha256:
+                raise ValueError("Pinned model verification failed")
+            log = stack.enter_context((logs / (deployment.alias + ".log")).open("w+b"))
+            process = subprocess.Popen(
+                [
+                    executable,
+                    *config["args"],
+                    "--port",
+                    str(deployment.port),
+                    "-m",
+                    model_path,
+                    "--alias",
+                    deployment.alias,
+                ],
+                stdout=log,
+                stderr=log,
+            )
+            stack.callback(stop, process)
+            try:
+                wait_for(deployment.url + "/health", process)
+            except (TimeoutError, RuntimeError):
+                log.seek(0)
+                print(log.read().decode(errors="replace")[-3000:], file=sys.stderr)
+                raise
+        gateway = subprocess.Popen(
+            [
+                sys.executable,
+                "-m",
+                "uvicorn",
+                "src.infergate.gateway:app",
+                "--host",
+                "127.0.0.1",
+                "--port",
+                "8000",
+                "--no-access-log",
+            ],
+            env=env,
+        )
+        stack.callback(stop, gateway)
+        wait_for(BASE + "/health", gateway)
+        if test_key:
+            smoke(test_key)
+        else:
+            gateway.wait()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--smoke", action="store_true")
+    run(parser.parse_args().smoke)

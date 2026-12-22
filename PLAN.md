@@ -150,3 +150,7 @@ If methodology changes after test access, disclose it and obtain a fresh holdout
 ## Day 3 implementation record · 20 December
 
 The validation winner is frozen MiniLM plus length logistic regression. The neural comparison used the approved three seeds and retained the fixed-seed weights for both widths. The selected threshold achieved 656 correct with 418 large calls on validation. The held-out comparison uses longest-first at the realized share. See the [Day 3 report](BENCHMARKS.md#day-3--policy-selection--20-december-2026).
+
+## Day 4 implementation record · 22 December
+
+The Day 4 gateway uses a fixed Windows loopback registry for the canonical pair. The verified launcher pins the runtime, model files and context while the adapter checks advertised model identity and template. Gateway smoke used the shared renderer, fixed letter grammar and frozen threshold. The remaining release scope includes Ollama, fallback, configurable production limits, structured logs and formal benchmarks.

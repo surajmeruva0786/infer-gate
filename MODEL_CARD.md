@@ -1,6 +1,6 @@
 # InferGate router · development evaluation
 
-**20 December 2026** — The validation winner and its threshold are frozen. Held-out generation is in progress.
+**22 December 2026** — The frozen policy is integrated in the Windows gateway. Held-out collection is complete and analysis is pending.
 
 ## Intended use
 
@@ -25,3 +25,7 @@ The data audit and linear fits are complete. See the [validation comparison](BEN
 ## 20 December · frozen policy
 
 MiniLM with standardized log wordpiece length and multinomial logistic regression won validation. It selected 418 of 867 large calls and correctly answered 656 questions. It escalates at a gain score of 0.22416305865632222 or higher, with a forced large route above 256 wordpieces. The observed share is measured on validation and can drift with prompt mix. The fixed-seed neural checkpoint is available locally for both input widths. See [Day 3 comparison](BENCHMARKS.md#day-3--policy-selection--20-december-2026). Longest-first is the frozen simple comparator. Held-out and live latency evidence are pending.
+
+## 22 December · gateway integration
+
+The gateway applies the frozen policy to a single quiz message and uses the canonical letter grammar and eight-token limit. The response includes the actual served model and a routing reason. When only one backend is eligible, the gateway reports the forced choice. Manual text chat uses the explicit model alias. Live smoke matched the standalone policy for one automatic quiz. Held-out collection is complete and paired metrics are pending.
