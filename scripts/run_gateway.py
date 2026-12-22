@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections import Counter
 from contextlib import ExitStack
 from pathlib import Path
 
@@ -17,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import httpx
 
 from assets import ROOT, digest
-from policy import load_frozen
+from policy import FREEZE, load_frozen
 from src.infergate.llama import PAIR
 
 BASE = "http://127.0.0.1:8000"
@@ -88,7 +89,39 @@ def smoke(key):
     )
 
 
-def run(smoke_test):
+def held_out_smoke(key):
+    from openai import OpenAI
+
+    from collect import held_out_items
+    from evaluate_held_out import FIXTURE
+
+    fixture = json.loads(FIXTURE.read_text())
+    if fixture["freeze"] != digest(FREEZE):
+        raise ValueError("Smoke fixture belongs to a different freeze")
+    expected = {item["id"]: item["large"] for item in fixture["items"]}
+    client = OpenAI(base_url=BASE + "/v1", api_key=key, max_retries=0)
+    choices = []
+    for item_id, prompt, letters, _ in held_out_items():
+        if item_id not in expected:
+            continue
+        content = prompt.rsplit("\n", 1)[0]
+        raw = client.chat.completions.with_raw_response.create(
+            model="infergate/auto",
+            messages=[{"role": "user", "content": content}],
+        )
+        result = raw.parse()
+        assert raw.headers["x-infergate-routing"] == "frozen_policy"
+        assert raw.headers["x-request-id"]
+        assert result.model == PAIR[int(expected[item_id])].alias
+        assert result.choices[0].message.content in letters
+        choices.append(result.model)
+    assert len(choices) == len(expected)
+    print(
+        f"Held-out gateway decisions matched offline replay for {len(choices)} requests: {dict(Counter(choices))}"
+    )
+
+
+def run(smoke_test, held_out_test=False):
     _, freeze = load_frozen()
     config_path = ROOT / (freeze["collection"] + ".json")
     config = json.loads(config_path.read_text())
@@ -99,7 +132,7 @@ def run(smoke_test):
     ):
         raise ValueError("Pinned runtime verification failed")
     env = os.environ.copy()
-    test_key = secrets.token_urlsafe(32) if smoke_test else None
+    test_key = secrets.token_urlsafe(32) if smoke_test or held_out_test else None
     if test_key:
         env["INFERGATE_KEY_SHA256"] = hashlib.sha256(test_key.encode()).hexdigest()
     if not env.get("INFERGATE_KEY_SHA256"):
@@ -148,7 +181,9 @@ def run(smoke_test):
         )
         stack.callback(stop, gateway)
         wait_for(BASE + "/health", gateway)
-        if test_key:
+        if held_out_test:
+            held_out_smoke(test_key)
+        elif smoke_test:
             smoke(test_key)
         else:
             gateway.wait()
@@ -156,5 +191,8 @@ def run(smoke_test):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--smoke", action="store_true")
-    run(parser.parse_args().smoke)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--smoke", action="store_true")
+    modes.add_argument("--held-out-smoke", action="store_true")
+    args = parser.parse_args()
+    run(args.smoke, args.held_out_smoke)

@@ -1,6 +1,6 @@
 # InferGate router · development evaluation
 
-**22 December 2026** — The frozen policy is integrated in the Windows gateway. Held-out collection is complete and analysis is pending.
+**22 December 2026** — The frozen policy is integrated in the Windows gateway, and held-out evaluation is complete. The learned route missed the release accuracy gate.
 
 ## Intended use
 
@@ -29,3 +29,7 @@ MiniLM with standardized log wordpiece length and multinomial logistic regressio
 ## 22 December · gateway integration
 
 The gateway applies the frozen policy to a single quiz message and uses the canonical letter grammar and eight-token limit. The response includes the actual served model and a routing reason. When only one backend is eligible, the gateway reports the forced choice. Manual text chat uses the explicit model alias. Live smoke matched the standalone policy for one automatic quiz. Held-out collection is complete and paired metrics are pending.
+
+## 22 December · held-out findings
+
+On 3,537 paired ARC questions the frozen router scored 72.75%, versus 73.03% for longest-first at the same 1,689 large calls. The paired gain was −0.28 percentage points (95% CI −1.58 to +1.02). Always-large scored 84.45%. The loss was 11.70 points (95% CI 10.46 to 12.92), beyond the two-point tolerance. Recommend manual model selection and retain the learned route as experimental opt-in. The formal latency study remains scheduled. See [held-out benchmark](BENCHMARKS.md#day-5--frozen-held-out-evaluation--22-december-2026).

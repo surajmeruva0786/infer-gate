@@ -1,4 +1,4 @@
-# InferGate architecture · through Day 4
+# InferGate architecture · through Day 5
 
 The Windows pipeline collects paired answers, builds frozen features and trains routing models. The FastAPI gateway serves the frozen policy through llama.cpp. The Ollama adapter and container remain planned in [PLAN.md](PLAN.md).
 
@@ -33,3 +33,7 @@ SQLite is an offline experiment store. Keep it out of the serving path. Share re
 ## Day 4 gateway
 
 [src/infergate/gateway.py](src/infergate/gateway.py) loads the verified policy and an asynchronous HTTP pool through FastAPI lifespan. The gateway validates a capped request body and checks a bearer token against the configured digest. Automatic requests share the ARC renderer and Day 3 scorer. A single semaphore bounds concurrent encoder work. Manual requests target the requested alias. [src/infergate/llama.py](src/infergate/llama.py) checks backend identity and context, tokenizes the formatted prompt and normalizes completion responses. The Windows launcher verifies the runtime and GGUF hashes before opening both loopback deployments. The first adapter is live. Ollama and bounded fallback remain scheduled.
+
+## Day 5 held-out replay
+
+[evaluate_held_out.py](evaluate_held_out.py) opens the freeze-specific database read-only and reconstructs the input with the canonical renderer. It verifies each pair against the answer key and replays the frozen policy. The longest-first ranking uses only wordpiece count, forced-route eligibility and the realized large-call budget. The evaluation exports aggregate statistics and a private routing fixture. The launcher sends the same fixture through authentication, quiz parsing, frozen scoring and the llama.cpp adapter, and compares the returned model with the recorded offline decision. Eight requests matched.

@@ -21,3 +21,7 @@ Day 3 added CPU PyTorch training across three seeds, validation threshold select
 ## Unreleased · 22 December 2026
 
 Day 4 added the authenticated FastAPI gateway, llama.cpp adapter, strict text requests, context checks and Windows launcher. Verified manual and automatic requests with the OpenAI Python client and model discovery with curl. The held-out collection check found 3,537 complete pairs. Twelve automated tests passed.
+
+## Unreleased · Day 5 evaluation
+
+Added frozen held-out replay, call-matched longest-first and oracle comparisons, stratified paired intervals, aggregate prediction diagnostics and an accuracy plot. An eight-request live fixture reproduced all offline decisions. The frozen policy finished below longest-first at equal call share and missed the release accuracy tolerance.

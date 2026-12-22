@@ -154,3 +154,7 @@ The validation winner is frozen MiniLM plus length logistic regression. The neur
 ## Day 4 implementation record · 22 December
 
 The Day 4 gateway uses a fixed Windows loopback registry for the canonical pair. The verified launcher pins the runtime, model files and context while the adapter checks advertised model identity and template. Gateway smoke used the shared renderer, fixed letter grammar and frozen threshold. The remaining release scope includes Ollama, fallback, configurable production limits, structured logs and formal benchmarks.
+
+## Day 5 implementation record · 22 December
+
+The frozen replay and longest-first each used 1,689 large calls among 3,537 complete pairs. Paired held-out accuracy failed the section 6 release gate. Manual selection is the release recommendation and the learned endpoint remains experimental. The end-to-end timing study remains part of the benchmark contract. See [held-out results](BENCHMARKS.md#day-5--frozen-held-out-evaluation--22-december-2026).

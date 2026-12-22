@@ -12,6 +12,7 @@ probe = [
     "tokenizers==0.21.4",
 ]
 analysis = [
+    "matplotlib>=3.11.2",
     "scikit-learn>=1.9.1",
 ]
 training = [

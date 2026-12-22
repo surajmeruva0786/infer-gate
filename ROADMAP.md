@@ -47,7 +47,7 @@ Start with the [read-only collection check](DEVELOPMENT.md#checking-development-
 - **2h** Run the frozen held-out evaluation. Calculate matched-share comparisons, paired confidence intervals, accuracy loss, coverage and error slices.
 - **1h** Save non-sensitive results, plots and limitations in BENCHMARKS.md. Keep the threshold fixed even if results disappoint.
 - **1h** Demonstrate the full request path and compare online decisions with offline replay. Document the flow in ARCHITECTURE.md.
-- [ ] **Exit:** The first end-to-end demo and held-out report are reproducible. The final auto recommendation still depends on measured latency.
+- [x] **Exit verified 22 December:** The held-out report reproduced byte for byte and eight gateway decisions matched offline replay. The learned route missed the accuracy gate. Manual selection is recommended and formal latency measurement remains scheduled.
 
 ### Day 6 · Tue 22 Dec · 4 hours
 
@@ -102,3 +102,4 @@ Start with the [read-only collection check](DEVELOPMENT.md#checking-development-
 | 19 Dec | Documentation handoff verified at 23:06 IST. Cache digest matched day2.json. Checked 4,211 × 384 vectors, three timing arrays of 200 samples each and local documentation links. | ~0.02 h elapsed | [Cache check](DEVELOPMENT.md#reuse-the-completed-run) and [model card](MODEL_CARD.md) | Reuse the cache for Day 3. No policy has been frozen. |
 | 20 Dec | Day 3 complete. Six neural runs and three linear refits. Selected MiniLM plus length logistic with 656/867 correct and 418 large calls. Fresh-process parity passed. Nine tests and Ruff passed. Held-out generation started after freeze. | ~0.09 h elapsed | [Day 3 results](BENCHMARKS.md#day-3--policy-selection--20-december-2026) and F:\infergate-data\day3 | Integrate the frozen policy on Day 4. Verify held-out completion before Day 5 evaluation. |
 | 22 Dec | Day 4 complete. Held-out database integrity passed with 3,537 pairs and no missing calls. Live authenticated manual and automatic calls passed with actual model IDs. Twelve tests and Ruff passed. | ~0.08 h elapsed | [Gateway smoke](BENCHMARKS.md#day-4--held-out-collection-and-live-gateway-smoke--22-december-2026) and [setup](DEVELOPMENT.md#day-4-windows-gateway) | Run Day 5 paired analysis against the frozen comparator. |
+| 22 Dec | Day 5 complete. Both policies used 1,689 large calls. Frozen 72.75%, longest-first 73.03%. Paired gain CI spans zero. Accuracy gate failed. Aggregate report reproduced, eight live decisions matched, 14 tests and Ruff passed. | ~0.07 h elapsed | [Held-out results](BENCHMARKS.md#day-5--frozen-held-out-evaluation--22-december-2026) and [accuracy plot](benchmarks/held-out-accuracy.svg) | Day 6 Ollama integration and bounded fallback. |

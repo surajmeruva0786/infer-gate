@@ -119,3 +119,16 @@ Public endpoints are GET /health and GET /ready. GET /v1/models and POST /v1/cha
 For `infergate/auto`, send one user message with a question followed by consecutive lettered options, one per line. Example content is `Which is a planet?\nA. Earth\nB. Sun`. Omit generation settings or send temperature 0 and max_tokens 8. The receiver appends the training instruction and constructs the letter grammar. Callers are responsible for limiting automatic requests to English quiz items in the trained domain. The adapter checks formatted prompt and output length using the backend's [template and tokenization endpoints](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md).
 
 Both modes accept stream=false. Completions return the actual model, an `x-request-id` and an `x-infergate-routing` header. The initial gateway limits the request body to 64 KiB and has a 30-second deadline. Per-key quotas, generation concurrency, structured logs and alternate-backend retries are scheduled for later checkpoints.
+
+## Day 5 held-out replay
+
+The completed held-out SQLite database stays with `freeze.json` under the external data directory. Reuse the saved database and verified encoder to reproduce the evaluation.
+
+```powershell
+uv sync --locked --all-extras
+.venv\Scripts\python evaluate_held_out.py
+.venv\Scripts\python plot_held_out.py
+.venv\Scripts\python scripts/run_gateway.py --held-out-smoke
+```
+
+The replay verifies the pinned test files, the model and split digests, and each recorded correctness flag. It writes `held-out-report.json` with aggregate metrics and a private `held-out-parity.json` with fixture IDs and decisions. The plotting command regenerates the tracked accuracy figure. The optional live command sends eight frozen fixtures through the authenticated gateway. It checks served model, request ID, routing reason and letter format. Runtime outputs remain in the external directory.

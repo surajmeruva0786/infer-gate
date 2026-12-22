@@ -95,3 +95,30 @@ A fresh process re-encoded every validation prompt and reproduced all 867 decisi
 The database associated with freeze `f003859acbcc…` passed SQLite integrity checking. Its IDs matched both expected calls for every retained test question. All 7,074 calls across 3,537 pairs returned status `ok`, with zero missing or unexpected records. This check read identifiers and statuses. Paired scoring, uncertainty estimates and release evaluation are pending.
 
 On the Windows Quadro P1000, the OpenAI Python client with retries disabled returned a manual completion from `qwen2.5-0.5b-instruct` (48 total tokens). An automatic planet question returned `A` from `qwen2.5-1.5b-instruct` (54 total tokens), matching the standalone frozen policy. The automatic response identified its routing reason and request ID. curl returned the authenticated model list. This smoke run verifies connectivity and response structure. The formal time comparison is a separate benchmark.
+
+## Day 5 · frozen held-out evaluation · 22 December 2026
+
+Replayed 3,537 audited ARC pairs collected under configuration `81dcb792…`. All 3,537 pairs scored against the reference keys and fit the encoder. Missing pairs and forced large routes were both zero, so missing-pair sensitivity bounds collapse to the observed results. Freeze SHA-256 is `f003859acbccddc91422edec2cecf09498c34a3c19c75e9ef6b41ee3989b20ee`. Held-out SQLite SHA-256 is `792410d61576d3210101f1a7a0897dddff299412c41040513c87d89a2e228e85`. A second run reproduced the aggregate report SHA-256 `653d9561cbce8061e63ed380cb1685eb71b1e06698252130513504e81b4db110`.
+
+| Policy | Large calls | Pooled | Easy (2,369) | Challenge (1,168) | Macro |
+|---|---:|---:|---:|---:|---:|
+| Always small | 0 | 59.94% | 67.37% | 44.86% | 56.12% |
+| Random expected | 1,689 | 71.64% | 77.87% | 59.01% | 68.44% |
+| Frozen policy | 1,689 | 72.75% | 78.60% | 60.87% | 69.74% |
+| Longest-first | 1,689 | 73.03% | 78.05% | 62.84% | 70.45% |
+| Always large | 3,537 | 84.45% | 89.36% | 74.49% | 81.92% |
+| Hindsight oracle | 1,689 | 88.80% | 92.87% | 80.57% | 86.72% |
+
+Longest-first ranks by encoder wordpieces with special tokens. Equal lengths are ordered by SHA-256 of seed 17 and item ID before scoring. The comparator uses the same forced calls and the frozen policy's realized global share of 47.75%. Conditional paired percentile intervals resample the retained question groups within Easy and Challenge 2,000 times with seed 17. They condition on the selected full-sample routes and the outcome-independent tie order.
+
+| Contrast | Difference in percentage points | Paired 95% CI |
+|---|---:|---:|
+| Frozen minus longest-first | −0.28 | [−1.58, +1.02] |
+| Always-large minus frozen | +11.70 | [+10.46, +12.92] |
+| Oracle minus frozen | +16.06 | [+14.87, +17.19] |
+
+Both candidates were correct on 1,966 questions. The large model alone was correct on 1,021, the small alone on 154 and neither on 396. The frozen router missed 482 opportunities among 1,848 small calls (26.08%) and escalated on 86 small-only wins among 1,689 large calls (5.09%). The frozen/longest accuracy by wordpiece count was 75.90%/67.32% for 1–64 (2,050 items), 68.47%/81.04% for 65–128 (1,440) and 65.96%/76.60% for 129–256 (47). The last group is small. See [matched-share plot](benchmarks/held-out-accuracy.svg). Ranking curves are retrospective. The marked threshold was frozen on validation.
+
+Prediction metrics were macro F1 0.295, log loss 0.769, multiclass Brier 0.471, win AUROC 0.559 and win average precision 0.329. The aggregate JSON contains the confusion matrix and win reliability bins. These results apply to the fixed ARC distribution, recorded Qwen pair and pinned runtime.
+
+**Accuracy gate failed.** The interval versus longest-first spans zero, and the loss versus always-large exceeds the two-point tolerance. The release plan therefore recommends manual selection and an experimental opt-in learned route. Day 8 still measures end-to-end latency. Eight live gateway requests across Easy, Challenge and both route choices agreed with the offline decisions. This was a parity demonstration outside the formal latency benchmark.

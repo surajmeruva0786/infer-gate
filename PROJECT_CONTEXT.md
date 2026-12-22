@@ -14,7 +14,7 @@
 
 **Organization:** Orbis Systems
 
-**Current status as of 22 December 2026** — Days 1–4 passed. The frozen MiniLM plus length logistic policy is integrated in the Windows gateway. Authenticated manual chat and automatic quiz routing passed live smoke tests. The held-out database contains all 3,537 expected pairs. Held-out analysis and the release recommendation remain pending. See [benchmark evidence](BENCHMARKS.md).
+**Current status as of 22 December 2026** — Days 1–5 passed. On 3,537 held-out questions the frozen MiniLM plus length policy reached 72.75% accuracy, compared with 73.03% for longest-first at the same 1,689 large calls and 84.45% for always-large. Manual selection is the release recommendation. Learned routing remains experimental. Day 6 adds the second adapter and bounded fallback. See [benchmark evidence](BENCHMARKS.md).
 
 Follow the [10-day roadmap](ROADMAP.md) and [approved plan](PLAN.md) where they supersede this original brief. See [setup and resume instructions](DEVELOPMENT.md), [implemented architecture](ARCHITECTURE.md), [model card](MODEL_CARD.md) and [changelog](CHANGELOG.md).
 
