@@ -6,6 +6,7 @@ import hmac
 import json
 import os
 import re
+import time
 import uuid
 from contextlib import asynccontextmanager
 from typing import Literal
@@ -21,6 +22,7 @@ from assets import ROOT, digest
 from policy import Router, load_frozen
 from src.infergate.llama import PAIR, GatewayError, Llama
 from src.infergate.ollama import OLLAMA_PAIR, Ollama
+from src.infergate.operations import Quota, client_id, emit, setting
 
 AUTO = "infergate/auto"
 BODY_LIMIT = 64 * 1024
@@ -76,6 +78,11 @@ async def lifespan(app):
     if re.fullmatch(r"[a-fA-F0-9]{64}", key) is None:
         raise RuntimeError("Configure INFERGATE_KEY_SHA256 before starting the gateway")
     app.state.key = bytes.fromhex(key)
+    app.state.client_id = client_id(app.state.key)
+    app.state.quota = Quota(setting("INFERGATE_REQUESTS_PER_MINUTE", 30))
+    app.state.body_limit = setting("INFERGATE_BODY_LIMIT", BODY_LIMIT)
+    app.state.generation_slots = asyncio.Semaphore(setting("INFERGATE_INFLIGHT", 2))
+    app.state.policy_version = None
     app.state.router = None
     template = None
     try:
@@ -86,6 +93,7 @@ async def lifespan(app):
         collection = json.loads(path.read_text(encoding="utf-8"))
         template = collection["template"]
         app.state.router = Router(bundle)
+        app.state.policy_version = freeze["policy"][:12]
     except (OSError, ValueError, KeyError, RuntimeError):
         pass
     app.state.routing_slot = asyncio.Semaphore(1)
@@ -105,7 +113,25 @@ app = FastAPI(lifespan=lifespan)
 @app.middleware("http")
 async def request_id(request, call_next):
     request.state.id = uuid.uuid4().hex
-    response = await call_next(request)
+    request.state.metrics = {}
+    started = time.perf_counter()
+    status = 499
+    try:
+        response = await call_next(request)
+        status = response.status_code
+    except Exception:  # noqa: BLE001 - HTTP boundary keeps arbitrary exception text private.
+        status = 500
+        response = JSONResponse(
+            {"error": {"message": "Internal gateway error", "type": "server_error"}},
+            500,
+        )
+    finally:
+        emit(
+            request.state.id,
+            status,
+            (time.perf_counter() - started) * 1000,
+            request.state.metrics,
+        )
     response.headers["x-request-id"] = request.state.id
     return response
 
@@ -113,7 +139,9 @@ async def request_id(request, call_next):
 @app.exception_handler(GatewayError)
 async def error_handler(_request, exc):
     kind = "invalid_request_error" if exc.status < 500 else "server_error"
-    headers = {"WWW-Authenticate": "Bearer"} if exc.status == 401 else None
+    headers = {"WWW-Authenticate": "Bearer"} if exc.status == 401 else {}
+    if exc.retry_after is not None:
+        headers["Retry-After"] = str(exc.retry_after)
     return JSONResponse(
         {"error": {"message": exc.message, "type": kind}}, exc.status, headers=headers
     )
@@ -129,13 +157,15 @@ def authenticate(request):
         )
     ):
         raise GatewayError(401, "Valid bearer authentication required")
+    request.state.metrics["client"] = request.app.state.client_id
+    request.app.state.quota.consume()
 
 
 async def parse_chat(request):
     body = bytearray()
     async for chunk in request.stream():
-        if len(body) + len(chunk) > BODY_LIMIT:
-            raise GatewayError(413, "Request body exceeds 64 KiB")
+        if len(body) + len(chunk) > request.app.state.body_limit:
+            raise GatewayError(413, "Request body exceeds the configured size limit")
         body.extend(chunk)
     try:
         parsed = Chat.model_validate_json(body)
@@ -180,9 +210,61 @@ async def completions(request: Request):
     authenticate(request)
     try:
         async with asyncio.timeout(30):
-            return await complete(request, await parse_chat(request))
+            chat = await parse_chat(request)
+            queued = time.perf_counter()
+            return await while_connected(request, admitted(request, chat, queued))
     except TimeoutError:
         raise GatewayError(504, "Request deadline exceeded") from None
+
+
+async def admitted(request, chat, queued):
+    metrics = request.state.metrics
+    metrics.update(
+        mode="auto" if chat.model == AUTO else "manual", attempts=0, fallback="none"
+    )
+    try:
+        async with request.app.state.generation_slots:
+            metrics["queue_ms"] = round((time.perf_counter() - queued) * 1000, 3)
+            return await complete(request, chat)
+    finally:
+        metrics.setdefault("queue_ms", round((time.perf_counter() - queued) * 1000, 3))
+
+
+async def while_connected(request, operation):
+    async def disconnect():
+        while (await request.receive())["type"] != "http.disconnect":
+            pass
+
+    work = asyncio.create_task(operation)
+    watch = asyncio.create_task(disconnect())
+    try:
+        done, _ = await asyncio.wait((work, watch), return_when=asyncio.FIRST_COMPLETED)
+        if work in done:
+            return work.result()
+        watch.result()
+        raise GatewayError(499, "Client disconnected")
+    finally:
+        for task in (watch, work):
+            if not task.done():
+                task.cancel()
+        await asyncio.gather(watch, work, return_exceptions=True)
+
+
+async def generate(request, backend, deployment, payload):
+    metrics = request.state.metrics
+    metrics["attempts"] += 1
+    metrics.update(model=deployment.alias, backend=deployment.backend)
+    started = time.perf_counter()
+    try:
+        response = await backend.generate(deployment, payload, request.state.id)
+        usage = response.get("usage", {})
+        for key in ("prompt_tokens", "completion_tokens", "total_tokens"):
+            if type(usage.get(key)) is int:
+                metrics[key] = usage[key]
+        return response
+    finally:
+        elapsed = (time.perf_counter() - started) * 1000
+        metrics["generation_ms"] = round(metrics.get("generation_ms", 0) + elapsed, 3)
 
 
 async def complete(request, chat):
@@ -208,6 +290,7 @@ async def complete(request, chat):
             "Same-model fallback requires an enabled Ollama adapter and a manual llama.cpp alias",
         )
     if automatic:
+        request.state.metrics["policy"] = state.policy_version
         if (
             len(chat.messages) != 1
             or chat.messages[0].role != "user"
@@ -268,10 +351,19 @@ async def complete(request, chat):
         reason = "only_eligible_model"
     else:
         async with state.routing_slot:
-            use_large = await run_in_threadpool(state.router.route, prompt)
+            started = time.perf_counter()
+            use_large, gain = await run_in_threadpool(state.router.decision, prompt)
+            request.state.metrics["encoder_ms"] = round(
+                (time.perf_counter() - started) * 1000, 3
+            )
+            if gain is not None:
+                request.state.metrics["gain"] = gain
         selected = PAIR[int(use_large)]
         reason = "frozen_policy"
-    response = await backend.generate(
+    request.state.metrics["reason"] = reason
+    response = await generate(
+        request,
+        backend,
         selected,
         {
             "model": selected.alias,
@@ -280,7 +372,6 @@ async def complete(request, chat):
             "stream": False,
             **settings,
         },
-        request.state.id,
     )
     return JSONResponse(
         response,
@@ -292,7 +383,8 @@ async def complete(request, chat):
     )
 
 
-async def serve_manual(backend, selected, payload, request_id, *, expose_refusal=False):
+async def serve_manual(request, backend, selected, payload, *, expose_refusal=False):
+    request.state.metrics.update(model=selected.alias, backend=selected.backend)
     available = (
         await backend.available(selected, expose_refusal=True)
         if expose_refusal
@@ -302,8 +394,8 @@ async def serve_manual(backend, selected, payload, request_id, *, expose_refusal
         raise GatewayError(503, "No eligible inference backend")
     if not await backend.fits(selected, payload["messages"], payload["max_tokens"]):
         raise GatewayError(400, "No model can serve the request within its context")
-    return await backend.generate(
-        selected, {**payload, "model": selected.alias}, request_id
+    return await generate(
+        request, backend, selected, {**payload, "model": selected.alias}
     )
 
 
@@ -311,16 +403,18 @@ async def manual(request, selected, payload, allow_fallback):
     state = request.app.state
     backend = state.ollama if selected in OLLAMA_PAIR else state.backend
     reason = "none"
+    request.state.metrics["reason"] = "manual"
     try:
         response = await serve_manual(
-            backend, selected, payload, request.state.id, expose_refusal=allow_fallback
+            request, backend, selected, payload, expose_refusal=allow_fallback
         )
     except GatewayError as error:
         if not allow_fallback or not error.pre_send:
             raise
         selected = OLLAMA_PAIR[PAIR.index(selected)]
-        response = await serve_manual(state.ollama, selected, payload, request.state.id)
         reason = "same_model_pre_send"
+        request.state.metrics["fallback"] = reason
+        response = await serve_manual(request, state.ollama, selected, payload)
     return JSONResponse(
         response,
         headers={

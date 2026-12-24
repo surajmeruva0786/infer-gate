@@ -29,3 +29,7 @@ Added frozen held-out replay, call-matched longest-first and oracle comparisons,
 ## Unreleased · Day 6 Ollama integration
 
 Added native Ollama manual chat for the two imported Qwen models, one opt-in same-model attempt after a pre-send connection failure, and backend identification in completion headers. Verified both runtimes with a 100-prompt paired training comparison and a live llama.cpp outage. Added transport classification tests.
+
+## Unreleased · Day 7 gateway hardening
+
+Added sliding per-key quotas, bounded admission, disconnect handling, redacted JSON logs and client examples. Added Windows and Ubuntu CI checks, CPU training and artifact parity smoke tests, dependency audits, and synthetic and live benchmark runners.

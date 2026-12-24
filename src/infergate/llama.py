@@ -33,10 +33,11 @@ PAIR = (
 
 
 class GatewayError(Exception):
-    def __init__(self, status, message, *, pre_send=False):
+    def __init__(self, status, message, *, pre_send=False, retry_after=None):
         self.status = status
         self.message = message
         self.pre_send = pre_send
+        self.retry_after = retry_after
 
 
 class Llama:

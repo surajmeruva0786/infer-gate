@@ -47,9 +47,12 @@ class Router:
             self.vectorizer.idf_ = np.asarray(bundle["idf"])
 
     def route(self, prompt):
+        return self.decision(prompt)[0]
+
+    def decision(self, prompt):
         length, vector = self.encoder.encode(prompt)
         if vector is None:
-            return True
+            return True, None
         features = (
             self.vectorizer.transform([prompt])
             if self.vectorizer is not None
@@ -58,4 +61,6 @@ class Router:
             )
         )
         score = scores(self.bundle["model"], features)
-        return bool(choose(score, np.array([length]), self.bundle["threshold"])[0])
+        return bool(
+            choose(score, np.array([length]), self.bundle["threshold"])[0]
+        ), float(score[0])

@@ -135,3 +135,9 @@ The comparison used seed 17 to sample 25 Easy and 25 Challenge training prompts 
 | Qwen 1.5B | 50 | 8 | 8 | 8 |
 
 Live gateway calls returned completions for all four manual aliases. After the launcher stopped its small llama.cpp process, the pinned request returned 503 by default. The same request with fallback opt-in returned 200 from the small Ollama import and identified the switch in its headers. Oversized context returned 400. Automated tests showed that permanent rejection, rate-limit responses and ambiguous read or write failures never trigger a second attempt. The private aggregate report is `INFERGATE_DATA/day3/day6-runtime-report.json`.
+
+## Day 7 · benchmark trials · 24 December 2026
+
+The synthetic in-process trial completed 18 load cells with eight measured requests per cell across 0 and 100 ms delays, direct/manual/auto paths and concurrency 1/4/16. Each of six fault classes ran three requests. Connection refusal recovered three of three with one alternate attempt each. Exhausted alternatives made one alternate attempt each and returned 503. Authentication failure, 429, malformed response and ambiguous read timeout made zero alternate attempts. The synthetic trial used a fixed encoder fixture and checked TCP-free ASGI behavior and instrumentation.
+
+The live trial completed four measured requests per mode on the local pinned runtimes. Median client times were 81.27 ms direct large with grammar, 161.14 ms manual large, 119.67 ms automatic and 682.15 ms manual Ollama. Manual requests use ordinary text generation. Sample size is four per mode and these trial values only validate the runner. Use the full runs for the formal analysis.

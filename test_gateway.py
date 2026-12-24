@@ -85,9 +85,9 @@ def test_missing_router_and_single_eligible_model(api):
     assert chat(client, QUIZ).status_code == 503
 
     class Router:
-        def route(self, prompt):
+        def decision(self, prompt):
             assert prompt.endswith("Answer with only the letter of the correct choice.")
-            return True
+            return True, 0.5
 
     gateway.app.state.router = Router()
     assert client.get("/ready").status_code == 200
@@ -117,3 +117,24 @@ def test_body_size_limit(api):
     )
     assert response.status_code == 413
     assert not backend.requests
+
+
+def test_authenticated_quota_and_log_redaction(api, monkeypatch):
+    from src.infergate.operations import Quota
+
+    client, _ = api
+    events = []
+    monkeypatch.setattr(gateway, "emit", lambda *record: events.append(record))
+    gateway.app.state.quota = Quota(1)
+    invalid = {**MANUAL, "unknown_secret_field": "private-input-123"}
+    assert chat(client, invalid).status_code == 400
+    rejected = chat(client, MANUAL)
+    assert rejected.status_code == 429
+    assert int(rejected.headers["retry-after"]) >= 1
+    assert client.post("/v1/chat/completions", json=MANUAL).status_code == 401
+    assert [e[1] for e in events] == [400, 429, 401]
+    assert "client" in events[0][-1] and "client" not in events[-1][-1]
+    assert all(
+        secret not in repr(events)
+        for secret in (TOKEN, "Hello", "private-input-123", "authorization")
+    )

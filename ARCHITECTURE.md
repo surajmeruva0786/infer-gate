@@ -1,4 +1,4 @@
-# InferGate architecture · through Day 6
+# InferGate architecture · through Day 7
 
 The Windows pipeline collects paired answers, builds frozen features and trains routing models. The FastAPI gateway serves the frozen policy through llama.cpp and provides manual chat through llama.cpp or Ollama. Container packaging remains in the release plan.
 
@@ -43,3 +43,7 @@ SQLite is an offline experiment store. Keep it out of the serving path. Share re
 The optional [Ollama adapter](src/infergate/ollama.py) maps explicit gateway aliases to versioned imports on loopback port 18434, checks their imported blob digests and ChatML template, and translates native chat results into the gateway completion shape. The verified adapter runs the Ollama variants on CPU to leave GPU memory for llama.cpp. Its context check conservatively bounds Qwen byte-level BPE from the rendered message size.
 
 For manual llama.cpp chat, an opt-in header allows a single call to the same-size Ollama import after a definite pre-send connection failure. Both attempts consume the original deadline. Permanent rejections, read timeouts and ambiguous send failures end the request. The response identifies the backend and whether it switched. Automatic quiz generation continues to require the canonical llama.cpp grammar.
+
+## Day 7 admission and request logs
+
+After bearer verification, the worker charges the request to the configured key's sliding-minute quota. A per-worker semaphore admits two chat requests by default. The 30-second deadline includes body parsing, admission, routing, local backend checks and fallback. Once the body is read, disconnect monitoring cancels outstanding work and releases admission. Redacted JSON logs use a pseudonymous client ID and server-selected request fields. They capture route reason, policy version, gain, token counts, queue and encoder timings, generation time, status and fallback. Unexpected errors return a generic 500.

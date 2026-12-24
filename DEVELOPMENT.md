@@ -144,3 +144,23 @@ From the repository root, run the full local smoke and runtime comparison. It st
 For interactive use, run `.venv\Scripts\python scripts/run_ollama.py` in a separate PowerShell window. Set `$env:INFERGATE_OLLAMA = '1'` in the gateway window and follow the [gateway launch instructions](#day-4-windows-gateway). The authenticated model list includes `ollama/qwen2.5-0.5b-instruct` and `ollama/qwen2.5-1.5b-instruct`. The verified Ollama version is 0.32.5. Imports stay under `INFERGATE_DATA/ollama-models`. Ollama reserializes the source GGUFs. The launcher checks both the upstream and imported SHA-256 digests. All 291 tensors in the small model and 339 in the large model matched by name, shape, quantization type and bytes. Reverify the imported blobs before changing Ollama versions.
 
 On a manual llama.cpp request send `X-InferGate-Fallback: same-model` to permit one Ollama attempt after a pre-send connection failure. Successful recovery returns the Ollama model alias plus `x-infergate-backend: ollama` and `x-infergate-fallback: same_model_pre_send`. The 30-second request deadline covers both paths. Native Ollama chat uses the imported ChatML template and a 2,048-token context. Its UTF-8 byte bound is conservative and can reject prompts that fit the same model in llama.cpp. Automatic quiz requests require the llama.cpp letter grammar. See [Ollama chat API](https://docs.ollama.com/api/chat) and [Modelfile reference](https://docs.ollama.com/modelfile).
+
+## Day 7 gateway checks and benchmarks
+
+Gateway settings are positive integers. The defaults are `INFERGATE_REQUESTS_PER_MINUTE=30`, `INFERGATE_INFLIGHT=2` and `INFERGATE_BODY_LIMIT=65536`. The single supported bearer key shares its rolling quota across model discovery and chat. An authenticated invalid request still consumes quota. HTTP 429 includes Retry-After. Logs are JSON lines on stderr. The launcher disables Uvicorn access logs.
+
+Set `INFERGATE_API_KEY` to the raw token for [curl](examples/chat.ps1) or the [OpenAI Python client](examples/chat.py). The gateway process still uses the digest. The following commands run quality checks, client smoke tests and benchmark trials.
+
+```powershell
+uv sync --locked --all-extras
+.venv\Scripts\ruff check .
+.venv\Scripts\ruff format --check .
+.venv\Scripts\python -m pytest -q
+.venv\Scripts\python scripts/run_gateway.py --smoke
+.venv\Scripts\python benchmark_gateway.py
+.venv\Scripts\python scripts/run_gateway.py --benchmark trial
+```
+
+For formal timing, run `scripts/run_gateway.py --benchmark full`, then run `benchmark_gateway.py --full` on an otherwise idle machine. Both scripts use a dedicated quota profile, and synthetic load additionally uses 16 slots. The synthetic report uses a mock upstream and in-process ASGI. The live report samples 200 held-out items with seed 17 and interleaves direct, manual and automatic calls across three repeats before a separate Ollama pass. JSON reports are written under the ignored `artifacts` folder. Use the two reports for their respective workload types.
+
+CI defines a gateway-runtime audit and a broader audit of all extras. The local runtime audit passed. The all-extras audit flags Pillow 13.0.0, used by the optional plotting stack. A patched release was unavailable from the configured index. The public auditor skipped the CPU-specific Torch wheel. Review the [Pillow advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) before packaging the optional dependencies.

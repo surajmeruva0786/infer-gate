@@ -34,6 +34,7 @@ dev = [
 [[tool.uv.index]]
 name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [tool.ruff]
 extend-exclude = ["*.md"]

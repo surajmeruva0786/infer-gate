@@ -87,6 +87,15 @@ def smoke(key):
         "curl model listing, OpenAI client and offline/online route parity passed",
         flush=True,
     )
+    example_env = {**os.environ, "INFERGATE_API_KEY": key}
+    for command in (
+        [sys.executable, "examples/chat.py"],
+        ["powershell.exe", "-NoProfile", "-File", "examples/chat.ps1"],
+    ):
+        run = subprocess.run(command, env=example_env, capture_output=True, check=False)
+        if run.returncode:
+            raise RuntimeError("Gateway client example failed")
+    print("Both repository client examples passed", flush=True)
 
 
 def held_out_smoke(key):
@@ -121,7 +130,7 @@ def held_out_smoke(key):
     )
 
 
-def run(smoke_test, held_out_test=False, fallback_test=False):
+def run(smoke_test, held_out_test=False, fallback_test=False, benchmark=None):
     _, freeze = load_frozen()
     config_path = ROOT / (freeze["collection"] + ".json")
     config = json.loads(config_path.read_text())
@@ -134,15 +143,18 @@ def run(smoke_test, held_out_test=False, fallback_test=False):
     env = os.environ.copy()
     test_key = (
         secrets.token_urlsafe(32)
-        if smoke_test or held_out_test or fallback_test
+        if smoke_test or held_out_test or fallback_test or benchmark
         else None
     )
     if test_key:
         env["INFERGATE_KEY_SHA256"] = hashlib.sha256(test_key.encode()).hexdigest()
+    if benchmark:
+        env["INFERGATE_REQUESTS_PER_MINUTE"] = "1000000"
     if not env.get("INFERGATE_KEY_SHA256"):
         raise RuntimeError("Set INFERGATE_KEY_SHA256 before starting the launcher")
     with ExitStack() as stack:
-        if fallback_test:
+        started = time.perf_counter()
+        if fallback_test or benchmark:
             from scripts.run_ollama import ollama_server
 
             stack.enter_context(ollama_server())
@@ -192,7 +204,13 @@ def run(smoke_test, held_out_test=False, fallback_test=False):
         )
         stack.callback(stop, gateway)
         wait_for(BASE + "/health", gateway)
-        if fallback_test:
+        if benchmark:
+            from scripts.benchmark_live import run as benchmark_live
+
+            benchmark_live(
+                test_key, benchmark == "trial", (time.perf_counter() - started) * 1000
+            )
+        elif fallback_test:
             from scripts.verify_fallback import verify
 
             verify(test_key, processes)
@@ -210,5 +228,6 @@ if __name__ == "__main__":
     modes.add_argument("--smoke", action="store_true")
     modes.add_argument("--held-out-smoke", action="store_true")
     modes.add_argument("--fallback-smoke", action="store_true")
+    modes.add_argument("--benchmark", choices=("trial", "full"))
     args = parser.parse_args()
-    run(args.smoke, args.held_out_smoke, args.fallback_smoke)
+    run(args.smoke, args.held_out_smoke, args.fallback_smoke, args.benchmark)

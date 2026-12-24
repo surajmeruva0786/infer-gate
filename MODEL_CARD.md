@@ -37,3 +37,7 @@ On 3,537 paired ARC questions the frozen router scored 72.75%, versus 73.03% for
 ## 24 December · backend eligibility
 
 The frozen policy and held-out results apply to llama.cpp with per-question letter grammar. Ollama uses the same verified source tensors and is eligible for explicit manual chat and same-model fallback after a pre-send connection failure. The runtimes differ in generated outputs on training fixtures. Ollama remains outside automatic quiz routing and the canonical accuracy report.
+
+## Day 7 · operational telemetry
+
+Automatic requests log the frozen policy version and expected-gain score when scoring occurs. The score estimates incremental correctness under the learned model. It is not a correctness probability. Request logs omit question and completion text. Day 7 trial timings validate the benchmark runners. Formal timing remains a separate release measurement.
