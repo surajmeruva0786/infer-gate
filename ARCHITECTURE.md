@@ -1,6 +1,6 @@
-# InferGate architecture · through Day 5
+# InferGate architecture · through Day 6
 
-The Windows pipeline collects paired answers, builds frozen features and trains routing models. The FastAPI gateway serves the frozen policy through llama.cpp. The Ollama adapter and container remain planned in [PLAN.md](PLAN.md).
+The Windows pipeline collects paired answers, builds frozen features and trains routing models. The FastAPI gateway serves the frozen policy through llama.cpp and provides manual chat through llama.cpp or Ollama. Container packaging remains in the release plan.
 
 ## Day 1 collection
 
@@ -32,8 +32,14 @@ SQLite is an offline experiment store. Keep it out of the serving path. Share re
 
 ## Day 4 gateway
 
-[src/infergate/gateway.py](src/infergate/gateway.py) loads the verified policy and an asynchronous HTTP pool through FastAPI lifespan. The gateway validates a capped request body and checks a bearer token against the configured digest. Automatic requests share the ARC renderer and Day 3 scorer. A single semaphore bounds concurrent encoder work. Manual requests target the requested alias. [src/infergate/llama.py](src/infergate/llama.py) checks backend identity and context, tokenizes the formatted prompt and normalizes completion responses. The Windows launcher verifies the runtime and GGUF hashes before opening both loopback deployments. The first adapter is live. Ollama and bounded fallback remain scheduled.
+[src/infergate/gateway.py](src/infergate/gateway.py) loads the verified policy and an asynchronous HTTP pool through FastAPI lifespan. The gateway validates a capped request body and checks a bearer token against the configured digest. Automatic requests share the ARC renderer and Day 3 scorer. A single semaphore bounds concurrent encoder work. Manual requests target the requested alias unless the caller enables eligible fallback. [src/infergate/llama.py](src/infergate/llama.py) checks backend identity and context, tokenizes the formatted prompt and normalizes completion responses. The Windows launcher verifies the runtime and GGUF hashes before opening both loopback deployments.
 
 ## Day 5 held-out replay
 
 [evaluate_held_out.py](evaluate_held_out.py) opens the freeze-specific database read-only and reconstructs the input with the canonical renderer. It verifies each pair against the answer key and replays the frozen policy. The longest-first ranking uses only wordpiece count, forced-route eligibility and the realized large-call budget. The evaluation exports aggregate statistics and a private routing fixture. The launcher sends the same fixture through authentication, quiz parsing, frozen scoring and the llama.cpp adapter, and compares the returned model with the recorded offline decision. Eight requests matched.
+
+## Day 6 local failover
+
+The optional [Ollama adapter](src/infergate/ollama.py) maps explicit gateway aliases to versioned imports on loopback port 18434, checks their imported blob digests and ChatML template, and translates native chat results into the gateway completion shape. The verified adapter runs the Ollama variants on CPU to leave GPU memory for llama.cpp. Its context check conservatively bounds Qwen byte-level BPE from the rendered message size.
+
+For manual llama.cpp chat, an opt-in header allows a single call to the same-size Ollama import after a definite pre-send connection failure. Both attempts consume the original deadline. Permanent rejections, read timeouts and ambiguous send failures end the request. The response identifies the backend and whether it switched. Automatic quiz generation continues to require the canonical llama.cpp grammar.

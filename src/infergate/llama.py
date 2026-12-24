@@ -33,9 +33,10 @@ PAIR = (
 
 
 class GatewayError(Exception):
-    def __init__(self, status, message):
+    def __init__(self, status, message, *, pre_send=False):
         self.status = status
         self.message = message
+        self.pre_send = pre_send
 
 
 class Llama:
@@ -43,7 +44,7 @@ class Llama:
         self.client = client
         self.template = template
 
-    async def available(self, deployment):
+    async def available(self, deployment, *, expose_refusal=False):
         try:
             props = (
                 (await self.client.get(deployment.url + "/props"))
@@ -60,6 +61,12 @@ class Llama:
                 and (self.template is None or props["chat_template"] == self.template)
                 and props["default_generation_settings"]["n_ctx"] == deployment.context
             )
+        except (httpx.ConnectError, httpx.ConnectTimeout):
+            if expose_refusal:
+                raise GatewayError(
+                    503, "Backend connection unavailable", pre_send=True
+                ) from None
+            return False
         except (httpx.HTTPError, KeyError, ValueError, TypeError):
             return False
 
@@ -70,8 +77,19 @@ class Llama:
                 .raise_for_status()
                 .json()
             )
+        except (httpx.ConnectError, httpx.ConnectTimeout):
+            raise GatewayError(
+                503, "Backend connection unavailable", pre_send=True
+            ) from None
         except httpx.TimeoutException:
             raise GatewayError(504, "Inference backend timed out") from None
+        except httpx.HTTPStatusError as exc:
+            status = exc.response.status_code
+            if status in (429, 503):
+                raise GatewayError(
+                    status, "Inference backend temporarily unavailable"
+                ) from None
+            raise GatewayError(502, "Inference backend rejected the request") from None
         except (httpx.HTTPError, ValueError):
             raise GatewayError(502, "Inference backend request failed") from None
 

@@ -25,3 +25,7 @@ Day 4 added the authenticated FastAPI gateway, llama.cpp adapter, strict text re
 ## Unreleased · Day 5 evaluation
 
 Added frozen held-out replay, call-matched longest-first and oracle comparisons, stratified paired intervals, aggregate prediction diagnostics and an accuracy plot. An eight-request live fixture reproduced all offline decisions. The frozen policy finished below longest-first at equal call share and missed the release accuracy tolerance.
+
+## Unreleased · Day 6 Ollama integration
+
+Added native Ollama manual chat for the two imported Qwen models, one opt-in same-model attempt after a pre-send connection failure, and backend identification in completion headers. Verified both runtimes with a 100-prompt paired training comparison and a live llama.cpp outage. Added transport classification tests.

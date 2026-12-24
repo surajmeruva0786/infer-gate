@@ -121,7 +121,7 @@ def held_out_smoke(key):
     )
 
 
-def run(smoke_test, held_out_test=False):
+def run(smoke_test, held_out_test=False, fallback_test=False):
     _, freeze = load_frozen()
     config_path = ROOT / (freeze["collection"] + ".json")
     config = json.loads(config_path.read_text())
@@ -132,12 +132,22 @@ def run(smoke_test, held_out_test=False):
     ):
         raise ValueError("Pinned runtime verification failed")
     env = os.environ.copy()
-    test_key = secrets.token_urlsafe(32) if smoke_test or held_out_test else None
+    test_key = (
+        secrets.token_urlsafe(32)
+        if smoke_test or held_out_test or fallback_test
+        else None
+    )
     if test_key:
         env["INFERGATE_KEY_SHA256"] = hashlib.sha256(test_key.encode()).hexdigest()
     if not env.get("INFERGATE_KEY_SHA256"):
         raise RuntimeError("Set INFERGATE_KEY_SHA256 before starting the launcher")
     with ExitStack() as stack:
+        if fallback_test:
+            from scripts.run_ollama import ollama_server
+
+            stack.enter_context(ollama_server())
+            env["INFERGATE_OLLAMA"] = "1"
+        processes = []
         logs = Path(stack.enter_context(tempfile.TemporaryDirectory()))
         for deployment in PAIR:
             model_path = ROOT / deployment.file
@@ -159,6 +169,7 @@ def run(smoke_test, held_out_test=False):
                 stderr=log,
             )
             stack.callback(stop, process)
+            processes.append(process)
             try:
                 wait_for(deployment.url + "/health", process)
             except (TimeoutError, RuntimeError):
@@ -181,7 +192,11 @@ def run(smoke_test, held_out_test=False):
         )
         stack.callback(stop, gateway)
         wait_for(BASE + "/health", gateway)
-        if held_out_test:
+        if fallback_test:
+            from scripts.verify_fallback import verify
+
+            verify(test_key, processes)
+        elif held_out_test:
             held_out_smoke(test_key)
         elif smoke_test:
             smoke(test_key)
@@ -194,5 +209,6 @@ if __name__ == "__main__":
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--smoke", action="store_true")
     modes.add_argument("--held-out-smoke", action="store_true")
+    modes.add_argument("--fallback-smoke", action="store_true")
     args = parser.parse_args()
-    run(args.smoke, args.held_out_smoke)
+    run(args.smoke, args.held_out_smoke, args.fallback_smoke)

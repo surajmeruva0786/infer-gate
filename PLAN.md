@@ -158,3 +158,7 @@ The Day 4 gateway uses a fixed Windows loopback registry for the canonical pair.
 ## Day 5 implementation record · 22 December
 
 The frozen replay and longest-first each used 1,689 large calls among 3,537 complete pairs. Paired held-out accuracy failed the section 6 release gate. Manual selection is the release recommendation and the learned endpoint remains experimental. The end-to-end timing study remains part of the benchmark contract. See [held-out results](BENCHMARKS.md#day-5--frozen-held-out-evaluation--22-december-2026).
+
+## Day 6 implementation record · 24 December
+
+The second adapter uses local Ollama native chat for explicit manual aliases and opt-in same-model fallback. The definite pre-send cases are connection refusal and connect timeout. Downstream HTTP rejections lack proof of non-execution in the verified runtimes, so the gateway surfaces them without another attempt. The automatic quiz path remains on llama.cpp to preserve grammar.

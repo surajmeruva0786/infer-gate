@@ -14,7 +14,7 @@
 
 **Organization:** Orbis Systems
 
-**Current status as of 22 December 2026** — Days 1–5 passed. On 3,537 held-out questions the frozen MiniLM plus length policy reached 72.75% accuracy, compared with 73.03% for longest-first at the same 1,689 large calls and 84.45% for always-large. Manual selection is the release recommendation. Learned routing remains experimental. Day 6 adds the second adapter and bounded fallback. See [benchmark evidence](BENCHMARKS.md).
+**Current status as of 24 December 2026** — Days 1–6 passed. The gateway serves both local backends and recovered from a live llama.cpp outage using opt-in same-model Ollama fallback. Automatic quizzes use the frozen llama.cpp grammar. On 3,537 held-out questions the frozen policy reached 72.75% accuracy, compared with 73.03% for longest-first at the same share and 84.45% for always-large. Manual selection is the release recommendation. Day 7 hardening and benchmark preparation are next. See [benchmark evidence](BENCHMARKS.md).
 
 Follow the [10-day roadmap](ROADMAP.md) and [approved plan](PLAN.md) where they supersede this original brief. See [setup and resume instructions](DEVELOPMENT.md), [implemented architecture](ARCHITECTURE.md), [model card](MODEL_CARD.md) and [changelog](CHANGELOG.md).
 

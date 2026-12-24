@@ -33,3 +33,7 @@ The gateway applies the frozen policy to a single quiz message and uses the cano
 ## 22 December · held-out findings
 
 On 3,537 paired ARC questions the frozen router scored 72.75%, versus 73.03% for longest-first at the same 1,689 large calls. The paired gain was −0.28 percentage points (95% CI −1.58 to +1.02). Always-large scored 84.45%. The loss was 11.70 points (95% CI 10.46 to 12.92), beyond the two-point tolerance. Recommend manual model selection and retain the learned route as experimental opt-in. The formal latency study remains scheduled. See [held-out benchmark](BENCHMARKS.md#day-5--frozen-held-out-evaluation--22-december-2026).
+
+## 24 December · backend eligibility
+
+The frozen policy and held-out results apply to llama.cpp with per-question letter grammar. Ollama uses the same verified source tensors and is eligible for explicit manual chat and same-model fallback after a pre-send connection failure. The runtimes differ in generated outputs on training fixtures. Ollama remains outside automatic quiz routing and the canonical accuracy report.

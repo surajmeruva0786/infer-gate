@@ -54,7 +54,7 @@ Start with the [read-only collection check](DEVELOPMENT.md#checking-development-
 - **1.5h** Import the pinned files into Ollama and implement native request and response handling.
 - **1h** Compare 50 training items per model across both runtimes. Record any differences.
 - **1.5h** Enforce the overall deadline, classify errors and implement one eligible opt-in fallback. Test refusal, permanent failure and ambiguous timeouts.
-- [ ] **Exit:** Both adapters pass live local smoke tests. A controlled outage demonstrates bounded recovery without silently changing a manual selection.
+- [x] **Exit verified 24 December:** Both adapters passed live manual chat. Stopping llama.cpp returned 503 by default and 200 with the same-model opt-in. The Ollama comparison covered 50 training prompts per model.
 
 ### Day 7 · Wed 23 Dec · 4 hours
 
@@ -103,3 +103,4 @@ Start with the [read-only collection check](DEVELOPMENT.md#checking-development-
 | 20 Dec | Day 3 complete. Six neural runs and three linear refits. Selected MiniLM plus length logistic with 656/867 correct and 418 large calls. Fresh-process parity passed. Nine tests and Ruff passed. Held-out generation started after freeze. | ~0.09 h elapsed | [Day 3 results](BENCHMARKS.md#day-3--policy-selection--20-december-2026) and F:\infergate-data\day3 | Integrate the frozen policy on Day 4. Verify held-out completion before Day 5 evaluation. |
 | 22 Dec | Day 4 complete. Held-out database integrity passed with 3,537 pairs and no missing calls. Live authenticated manual and automatic calls passed with actual model IDs. Twelve tests and Ruff passed. | ~0.08 h elapsed | [Gateway smoke](BENCHMARKS.md#day-4--held-out-collection-and-live-gateway-smoke--22-december-2026) and [setup](DEVELOPMENT.md#day-4-windows-gateway) | Run Day 5 paired analysis against the frozen comparator. |
 | 22 Dec | Day 5 complete. Both policies used 1,689 large calls. Frozen 72.75%, longest-first 73.03%. Paired gain CI spans zero. Accuracy gate failed. Aggregate report reproduced, eight live decisions matched, 14 tests and Ruff passed. | ~0.07 h elapsed | [Held-out results](BENCHMARKS.md#day-5--frozen-held-out-evaluation--22-december-2026) and [accuracy plot](benchmarks/held-out-accuracy.svg) | Day 6 Ollama integration and bounded fallback. |
+| 24 Dec | Day 6 complete. Verified 630 imported tensors, four live aliases, 100 paired training prompts and controlled opt-in recovery. Twenty-three tests and Ruff passed. | ~0.17 h elapsed | [Ollama results](BENCHMARKS.md#day-6--ollama-comparison-and-live-fallback--24-december-2026) and `day6-runtime-report.json` | Day 7 quotas, structured logs, CI and benchmark preparation. |

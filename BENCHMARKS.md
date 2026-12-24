@@ -122,3 +122,16 @@ Both candidates were correct on 1,966 questions. The large model alone was corre
 Prediction metrics were macro F1 0.295, log loss 0.769, multiclass Brier 0.471, win AUROC 0.559 and win average precision 0.329. The aggregate JSON contains the confusion matrix and win reliability bins. These results apply to the fixed ARC distribution, recorded Qwen pair and pinned runtime.
 
 **Accuracy gate failed.** The interval versus longest-first spans zero, and the loss versus always-large exceeds the two-point tolerance. The release plan therefore recommends manual selection and an experimental opt-in learned route. Day 8 still measures end-to-end latency. Eight live gateway requests across Easy, Challenge and both route choices agreed with the offline decisions. This was a parity demonstration outside the formal latency benchmark.
+
+## Day 6 · Ollama comparison and live fallback · 24 December 2026
+
+Ollama 0.32.5 imported both pinned GGUFs. The imported bytes had different file digests after serialization. All 291 small-model tensors and 339 large-model tensors matched the original by name, shape, quantization type and bytes. Ollama ran on CPU beside the CUDA llama.cpp pair.
+
+The comparison used seed 17 to sample 25 Easy and 25 Challenge training prompts per model. Both backends used temperature 0, seed 17, context 2,048 and an eight-token cap. The LF ChatML reference renderer matched llama.cpp's template endpoint on all 50 prompts per model. Ollama used native chat without a grammar. Answer matches compare trimmed text exactly. This is a compatibility check under different decoding constraints.
+
+| Model | Paired prompts | Ollama single valid letters | Exact answer matches | Full usage-count matches |
+|---|---:|---:|---:|---:|
+| Qwen 0.5B | 50 | 34 | 30 | 34 |
+| Qwen 1.5B | 50 | 8 | 8 | 8 |
+
+Live gateway calls returned completions for all four manual aliases. After the launcher stopped its small llama.cpp process, the pinned request returned 503 by default. The same request with fallback opt-in returned 200 from the small Ollama import and identified the switch in its headers. Oversized context returned 400. Automated tests showed that permanent rejection, rate-limit responses and ambiguous read or write failures never trigger a second attempt. The private aggregate report is `INFERGATE_DATA/day3/day6-runtime-report.json`.

@@ -132,3 +132,15 @@ uv sync --locked --all-extras
 ```
 
 The replay verifies the pinned test files, the model and split digests, and each recorded correctness flag. It writes `held-out-report.json` with aggregate metrics and a private `held-out-parity.json` with fixture IDs and decisions. The plotting command regenerates the tracked accuracy figure. The optional live command sends eight frozen fixtures through the authenticated gateway. It checks served model, request ID, routing reason and letter format. Runtime outputs remain in the external directory.
+
+## Day 6 Ollama and fallback
+
+From the repository root, run the full local smoke and runtime comparison. It starts private servers, imports both pinned GGUFs, exercises the four model aliases, compares 50 training prompts per model and stops the small llama.cpp process to test recovery. It cleans up the servers it owns. Ports 8000, 18320, 18321 and 18434 must be free.
+
+```powershell
+.venv\Scripts\python scripts/run_gateway.py --fallback-smoke
+```
+
+For interactive use, run `.venv\Scripts\python scripts/run_ollama.py` in a separate PowerShell window. Set `$env:INFERGATE_OLLAMA = '1'` in the gateway window and follow the [gateway launch instructions](#day-4-windows-gateway). The authenticated model list includes `ollama/qwen2.5-0.5b-instruct` and `ollama/qwen2.5-1.5b-instruct`. The verified Ollama version is 0.32.5. Imports stay under `INFERGATE_DATA/ollama-models`. Ollama reserializes the source GGUFs. The launcher checks both the upstream and imported SHA-256 digests. All 291 tensors in the small model and 339 in the large model matched by name, shape, quantization type and bytes. Reverify the imported blobs before changing Ollama versions.
+
+On a manual llama.cpp request send `X-InferGate-Fallback: same-model` to permit one Ollama attempt after a pre-send connection failure. Successful recovery returns the Ollama model alias plus `x-infergate-backend: ollama` and `x-infergate-fallback: same_model_pre_send`. The 30-second request deadline covers both paths. Native Ollama chat uses the imported ChatML template and a 2,048-token context. Its UTF-8 byte bound is conservative and can reject prompts that fit the same model in llama.cpp. Automatic quiz requests require the llama.cpp letter grammar. See [Ollama chat API](https://docs.ollama.com/api/chat) and [Modelfile reference](https://docs.ollama.com/modelfile).

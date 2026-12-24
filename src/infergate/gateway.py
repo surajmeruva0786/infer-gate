@@ -20,6 +20,7 @@ from arc import render
 from assets import ROOT, digest
 from policy import Router, load_frozen
 from src.infergate.llama import PAIR, GatewayError, Llama
+from src.infergate.ollama import OLLAMA_PAIR, Ollama
 
 AUTO = "infergate/auto"
 BODY_LIMIT = 64 * 1024
@@ -92,6 +93,9 @@ async def lifespan(app):
         timeout=httpx.Timeout(10, connect=2), trust_env=False
     ) as client:
         app.state.backend = Llama(client, template)
+        app.state.ollama = (
+            Ollama(client) if os.environ.get("INFERGATE_OLLAMA") == "1" else None
+        )
         yield
 
 
@@ -161,11 +165,12 @@ async def ready(request: Request):
 @app.get("/v1/models")
 async def models(request: Request):
     authenticate(request)
+    deployed = (*PAIR, *OLLAMA_PAIR) if request.app.state.ollama else PAIR
     return {
         "object": "list",
         "data": [
             {"id": alias, "object": "model", "created": 0, "owned_by": "infergate"}
-            for alias in (AUTO, *(model.alias for model in PAIR))
+            for alias in (AUTO, *(model.alias for model in deployed))
         ],
     }
 
@@ -183,9 +188,25 @@ async def completions(request: Request):
 async def complete(request, chat):
     state = request.app.state
     automatic = chat.model == AUTO
-    candidates = [model for model in PAIR if automatic or model.alias == chat.model]
+    requested_fallback = request.headers.get("x-infergate-fallback")
+    deployed = (*PAIR, *OLLAMA_PAIR) if state.ollama else PAIR
+    candidates = [
+        model
+        for model in deployed
+        if (model in PAIR if automatic else model.alias == chat.model)
+    ]
     if not candidates:
         raise GatewayError(400, "Unknown model alias")
+    if requested_fallback is not None and (
+        requested_fallback != "same-model"
+        or automatic
+        or candidates[0] not in PAIR
+        or state.ollama is None
+    ):
+        raise GatewayError(
+            400,
+            "Same-model fallback requires an enabled Ollama adapter and a manual llama.cpp alias",
+        )
     if automatic:
         if (
             len(chat.messages) != 1
@@ -208,6 +229,16 @@ async def complete(request, chat):
         output = chat.max_tokens or 128
         settings = {} if chat.temperature is None else {"temperature": chat.temperature}
 
+    if not automatic:
+        selected = candidates[0]
+        payload = {
+            "messages": messages,
+            "max_tokens": output,
+            "stream": False,
+            **settings,
+        }
+        return await manual(request, selected, payload, requested_fallback is not None)
+
     backend = state.backend
     live = [
         model
@@ -225,18 +256,17 @@ async def complete(request, chat):
             if await backend.fits(model, messages, output):
                 eligible.append(model)
         except GatewayError:
-            if not automatic or len(live) == 1:
+            if len(live) == 1:
                 raise
     if not eligible:
         raise GatewayError(
-            503 if automatic else 400,
+            503,
             "No model can serve the request within its context",
         )
-    reason = "manual"
     selected = eligible[0]
-    if automatic and len(eligible) == 1:
+    if len(eligible) == 1:
         reason = "only_eligible_model"
-    elif automatic:
+    else:
         async with state.routing_slot:
             use_large = await run_in_threadpool(state.router.route, prompt)
         selected = PAIR[int(use_large)]
@@ -252,4 +282,50 @@ async def complete(request, chat):
         },
         request.state.id,
     )
-    return JSONResponse(response, headers={"x-infergate-routing": reason})
+    return JSONResponse(
+        response,
+        headers={
+            "x-infergate-routing": reason,
+            "x-infergate-backend": selected.backend,
+            "x-infergate-fallback": "none",
+        },
+    )
+
+
+async def serve_manual(backend, selected, payload, request_id, *, expose_refusal=False):
+    available = (
+        await backend.available(selected, expose_refusal=True)
+        if expose_refusal
+        else await backend.available(selected)
+    )
+    if not available:
+        raise GatewayError(503, "No eligible inference backend")
+    if not await backend.fits(selected, payload["messages"], payload["max_tokens"]):
+        raise GatewayError(400, "No model can serve the request within its context")
+    return await backend.generate(
+        selected, {**payload, "model": selected.alias}, request_id
+    )
+
+
+async def manual(request, selected, payload, allow_fallback):
+    state = request.app.state
+    backend = state.ollama if selected in OLLAMA_PAIR else state.backend
+    reason = "none"
+    try:
+        response = await serve_manual(
+            backend, selected, payload, request.state.id, expose_refusal=allow_fallback
+        )
+    except GatewayError as error:
+        if not allow_fallback or not error.pre_send:
+            raise
+        selected = OLLAMA_PAIR[PAIR.index(selected)]
+        response = await serve_manual(state.ollama, selected, payload, request.state.id)
+        reason = "same_model_pre_send"
+    return JSONResponse(
+        response,
+        headers={
+            "x-infergate-routing": "manual",
+            "x-infergate-backend": selected.backend,
+            "x-infergate-fallback": reason,
+        },
+    )
