@@ -171,3 +171,7 @@ The controlled run completed **54,000 successful requests** across 54 measured c
 The highest observed process RSS at these cells was about 202 MiB. Full results include concurrency 1 and 4 plus queue, generation and encoding spans. Recovery tested 100 calls per fault. Refusal with a viable alternate recovered 100/100 (p95 3.19 ms). Exhausted alternatives failed 100/100 with 503 after one alternate each. The 429, 401, malformed response and injected read-timeout cases triggered zero alternate attempts across 400 calls. Their gateway statuses were 429, 502, 502 and 504. The injected timing models error handling and does not measure a real socket read timeout. Live outage evidence is recorded in Day 6.
 
 Run [review_benchmarks.py](review_benchmarks.py) to validate counts and regenerate the summary and input digests in `artifacts/day8-review.json`. The underlying local JSON and logs remain available for detailed analysis.
+
+## Day 9 release rehearsal
+
+Fresh checkout checks exercise setup and deployment. They are outside the formal latency sample. The Day 5 held-out SVG is regenerated from the same aggregate report with Vega-Lite. The change removes Pillow from the locked optional plotting stack and preserves the underlying accuracy metrics and policy. The Day 8 timing results continue to support manual model selection.

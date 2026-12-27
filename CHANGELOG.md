@@ -37,3 +37,7 @@ Added sliding per-key quotas, bounded admission, disconnect handling, redacted J
 ## Unreleased · Day 8 benchmark review and packaging
 
 Reviewed full native latency, synthetic load and recovery logs. Recorded the experimental routing recommendation. Added the non-root gateway and checksummed amd64 CPU backend Dockerfiles, read-only Compose mounts, artifact staging, Compose smoke tests and CI image builds.
+
+## Unreleased · Day 9 installation rehearsal
+
+Added the Windows runtime-only fetch, manual-only launch, clean README, and explicit Compose smoke modes. Pinned the renderer's LF checkout bytes and excluded private planning files from source archives. Serving staging now rejects extra files. Replaced the Matplotlib and Pillow plotting stack with Vega-Lite SVG conversion and added an upstream-version lookup for Torch to CI.

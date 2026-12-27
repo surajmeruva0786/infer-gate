@@ -16,7 +16,7 @@ SMALL = "qwen2.5-0.5b-instruct"
 LARGE = "qwen2.5-1.5b-instruct"
 
 
-def verify(artifacts, models):
+def verify(artifacts, models, manual_only=False, reuse_images=False):
     token = secrets.token_urlsafe(32)
     env = {
         **os.environ,
@@ -24,6 +24,7 @@ def verify(artifacts, models):
         "INFERGATE_ARTIFACTS_DIR": str(artifacts.resolve(strict=True)),
         "INFERGATE_MODELS_DIR": str(models.resolve(strict=True)),
         "INFERGATE_PORT": "18080",
+        "INFERGATE_MANUAL_ONLY": "1" if manual_only else "0",
     }
     command = [
         "docker",
@@ -36,7 +37,8 @@ def verify(artifacts, models):
         subprocess.run([*command, *args], env=env, check=True)
 
     compose("config", "--quiet")
-    compose("build", "gateway", "llama-small")
+    if not reuse_images:
+        compose("build", "gateway", "llama-small")
     try:
         compose("up", "-d", "--no-build")
         compose(
@@ -84,22 +86,33 @@ def verify(artifacts, models):
                 .raise_for_status()
                 .json()["data"]
             }
-            assert ids == {SMALL, LARGE, "infergate/auto"}
+            assert ids == (
+                {SMALL, LARGE} if manual_only else {SMALL, LARGE, "infergate/auto"}
+            )
             for alias in (SMALL, LARGE):
                 answer = complete(alias, "Say hello.")
                 assert answer.raise_for_status().json()["model"] == alias
                 assert answer.headers["x-infergate-backend"] == "llama.cpp"
             quiz = "Which is a planet?\nA. Earth\nB. Sun"
             automatic = complete("infergate/auto", quiz)
-            assert automatic.raise_for_status().json()["choices"][0]["message"][
-                "content"
-            ] in ("A", "B")
-            assert automatic.headers["x-infergate-routing"] == "frozen_policy"
+            if manual_only:
+                assert automatic.status_code == 503
+            else:
+                assert automatic.raise_for_status().json()["choices"][0]["message"][
+                    "content"
+                ] in ("A", "B")
+                assert automatic.headers["x-infergate-routing"] == "frozen_policy"
             compose("stop", "llama-small")
             assert complete(SMALL, "Say hello.").status_code == 503
-            forced = complete("infergate/auto", quiz)
-            assert forced.raise_for_status().json()["model"] == LARGE
-            assert forced.headers["x-infergate-routing"] == "only_eligible_model"
+            if manual_only:
+                assert (
+                    complete(LARGE, "Say hello.").raise_for_status().json()["model"]
+                    == LARGE
+                )
+            else:
+                forced = complete("infergate/auto", quiz)
+                assert forced.raise_for_status().json()["model"] == LARGE
+                assert forced.headers["x-infergate-routing"] == "only_eligible_model"
         compose(
             "exec",
             "-T",
@@ -108,8 +121,9 @@ def verify(artifacts, models):
             "-c",
             "import os; assert os.getuid()==10001; assert os.statvfs('/data').f_flag & os.ST_RDONLY",
         )
+        mode = "manual-only" if manual_only else "frozen policy"
         print(
-            "CPU Compose passed auth, both manual aliases, frozen grammar, outage and non-root read-only checks",
+            f"CPU Compose ({mode}) passed auth, both aliases, routing, outage and non-root read-only checks",
             flush=True,
         )
     except Exception:
@@ -123,5 +137,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("artifacts", type=Path)
     parser.add_argument("models", type=Path)
+    parser.add_argument("--manual-only", action="store_true")
+    parser.add_argument(
+        "--reuse-images", action="store_true", help="Use the already-built local images"
+    )
     args = parser.parse_args()
-    verify(args.artifacts, args.models)
+    verify(args.artifacts, args.models, args.manual_only, args.reuse_images)

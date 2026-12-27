@@ -1,4 +1,4 @@
-# InferGate architecture · through Day 8
+# InferGate architecture · through Day 9
 
 The Windows pipeline collects paired answers, builds frozen features and trains routing models. The FastAPI gateway serves the frozen policy through llama.cpp and provides manual chat through llama.cpp or Ollama. Container packaging remains in the release plan.
 
@@ -51,3 +51,7 @@ After bearer verification, the worker charges the request to the configured key'
 ## Day 8 container packaging
 
 The Linux gateway runs as UID/GID 10001 in a separate image from inference. The build context excludes local artifacts. Compose mounts the serving bundle and source GGUF files read-only. Two amd64 llama.cpp CPU services verify the model hashes before binding on their internal network. Only the gateway port is published on host loopback. Host-native defaults use loopback, and operators can configure trusted backend hostnames through environment variables.
+
+## Day 9 installation modes
+
+The manual-only mode skips policy loading and omits automatic routing from discovery. It uses backend availability for readiness and serves explicit model aliases with the existing authentication, limits and context checks. Frozen mode restores the private bundle and requires verified policy readiness. Both modes use the same image and CPU Compose topology. Source exports omit private planning files and contain no staged artifacts.

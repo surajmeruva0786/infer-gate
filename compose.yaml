@@ -18,6 +18,7 @@ services:
     security_opt: [no-new-privileges:true]
     cap_drop: [ALL]
     environment:
+      INFERGATE_MANUAL_ONLY: "${INFERGATE_MANUAL_ONLY:-0}"
       INFERGATE_KEY_SHA256: "${INFERGATE_KEY_SHA256:?Set the gateway bearer token digest}"
       INFERGATE_LLAMA_SMALL_HOST: llama-small
       INFERGATE_LLAMA_LARGE_HOST: llama-large

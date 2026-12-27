@@ -12,7 +12,7 @@ probe = [
     "tokenizers==0.21.4",
 ]
 analysis = [
-    "matplotlib>=3.11.2",
+    "vl-convert-python>=1.9.0.post1",
     "scikit-learn>=1.9.1",
 ]
 training = [
@@ -38,6 +38,9 @@ explicit = true
 
 [tool.ruff]
 extend-exclude = ["*.md"]
+
+[tool.pytest.ini_options]
+norecursedirs = ["artifacts", ".*", "build", "dist", "node_modules"]
 
 [tool.uv.sources]
 torch = { index = "pytorch-cpu" }

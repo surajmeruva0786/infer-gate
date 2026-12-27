@@ -14,7 +14,7 @@
 
 **Organization:** Orbis Systems
 
-**Current status as of 27 December 2026** — Day 8 is verified. Full benchmark review supports manual selection. The frozen learned route remains experimental after missing the accuracy and latency gates. The non-root Docker gateway and private amd64 CPU Compose stack passed live checks. The 26 December release deadline passed before the fresh-checkout rehearsal and release verification. See [benchmark evidence](BENCHMARKS.md) and [roadmap](ROADMAP.md).
+**Current status as of 27 December 2026** — Day 9 rehearsed fresh Windows and CPU Compose installs. The quick start now works in manual-only mode using the pinned upstream models. Frozen auto remains experimental and needs the private serving bundle or local regeneration. The covered dependency audit passed after replacing the plotting backend. Source export checks passed. Final release verification and distribution review are pending. See [quick start](README.md) and [roadmap](ROADMAP.md).
 
 Follow the [10-day roadmap](ROADMAP.md) and [approved plan](PLAN.md) where they supersede this original brief. See [setup and resume instructions](DEVELOPMENT.md), [implemented architecture](ARCHITECTURE.md), [model card](MODEL_CARD.md) and [changelog](CHANGELOG.md).
 

@@ -84,18 +84,20 @@ async def lifespan(app):
     app.state.generation_slots = asyncio.Semaphore(setting("INFERGATE_INFLIGHT", 2))
     app.state.policy_version = None
     app.state.router = None
+    app.state.manual_only = os.environ.get("INFERGATE_MANUAL_ONLY") == "1"
     template = None
-    try:
-        bundle, freeze = load_frozen()
-        path = ROOT / (freeze["collection"] + ".json")
-        if digest(path) != freeze["collection"]:
-            raise ValueError("Collection configuration digest mismatch")
-        collection = json.loads(path.read_text(encoding="utf-8"))
-        template = collection["template"]
-        app.state.router = Router(bundle)
-        app.state.policy_version = freeze["policy"][:12]
-    except (OSError, ValueError, KeyError, RuntimeError):
-        pass
+    if not app.state.manual_only:
+        try:
+            bundle, freeze = load_frozen()
+            path = ROOT / (freeze["collection"] + ".json")
+            if digest(path) != freeze["collection"]:
+                raise ValueError("Collection configuration digest mismatch")
+            collection = json.loads(path.read_text(encoding="utf-8"))
+            template = collection["template"]
+            app.state.router = Router(bundle)
+            app.state.policy_version = freeze["policy"][:12]
+        except (OSError, ValueError, KeyError, RuntimeError):
+            pass
     app.state.routing_slot = asyncio.Semaphore(1)
     async with httpx.AsyncClient(
         timeout=httpx.Timeout(10, connect=2), trust_env=False
@@ -184,7 +186,7 @@ async def health():
 @app.get("/ready")
 async def ready(request: Request):
     state = request.app.state
-    available = state.router is not None and any(
+    available = (state.manual_only or state.router is not None) and any(
         await asyncio.gather(*(state.backend.available(model) for model in PAIR))
     )
     return JSONResponse(
@@ -196,11 +198,12 @@ async def ready(request: Request):
 async def models(request: Request):
     authenticate(request)
     deployed = (*PAIR, *OLLAMA_PAIR) if request.app.state.ollama else PAIR
+    automatic = () if request.app.state.manual_only else (AUTO,)
     return {
         "object": "list",
         "data": [
             {"id": alias, "object": "model", "created": 0, "owned_by": "infergate"}
-            for alias in (AUTO, *(model.alias for model in deployed))
+            for alias in (*automatic, *(model.alias for model in deployed))
         ],
     }
 

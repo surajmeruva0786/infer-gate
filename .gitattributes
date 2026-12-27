@@ -1,0 +1,7 @@
+# The frozen collection verifies the renderer's exact bytes.
+/arc.py text eol=lf
+# Keep working notes out of source archives for external distribution.
+/AGENTS.md export-ignore
+/PLAN.md export-ignore
+/PROJECT_CONTEXT.md export-ignore
+/ROADMAP.md export-ignore

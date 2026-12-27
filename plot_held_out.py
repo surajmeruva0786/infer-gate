@@ -1,86 +1,132 @@
-"""Render the aggregate held-out accuracy and paired comparison."""
+"""Render the aggregate accuracy and paired comparison with Vega-Lite."""
 
 import json
 from pathlib import Path
 
-import matplotlib
+from vl_convert import vegalite_to_svg
 
 from evaluate_held_out import REPORT
 
-matplotlib.use("Agg")
-matplotlib.rcParams["svg.hashsalt"] = "infergate-held-out"
-
-import matplotlib.pyplot as plt
-from matplotlib.ticker import PercentFormatter
-
 
 def plot(report):
-    fig, (accuracy, intervals) = plt.subplots(
-        1,
-        2,
-        figsize=(11, 4.4),
-        layout="constrained",
-        gridspec_kw={"width_ratios": [1.2, 1]},
+    labels = {
+        "learned_ranking": "Learned ranking",
+        "longest": "Longest-first",
+        "oracle": "Hindsight oracle",
+    }
+    curve = [
+        {"share": row["share"], "accuracy": row[key], "series": label}
+        for row in report["retrospective"]
+        for key, label in labels.items()
+    ]
+    curve.append(
+        {
+            "share": report["large_share"],
+            "accuracy": report["accuracy"]["frozen"],
+            "series": "Frozen threshold",
+        }
     )
-    colors = {"learned_ranking": "#3660a8", "longest": "#168477", "oracle": "#818793"}
-    curve = report["retrospective"]
-    for key, name in (
-        ("learned_ranking", "Learned ranking"),
-        ("longest", "Longest-first"),
-        ("oracle", "Hindsight oracle"),
-    ):
-        accuracy.plot(
-            [r["share"] for r in curve],
-            [r[key] for r in curve],
-            marker="o",
-            ms=4,
-            color=colors[key],
-            label=name,
+    intervals = [
+        {
+            "comparison": label,
+            "point": 100 * report["paired"][key]["difference"],
+            "low": 100 * report["paired"][key]["ci95"][0],
+            "high": 100 * report["paired"][key]["ci95"][1],
+        }
+        for key, label in (
+            ("loss_vs_always_large", "Loss vs always-large"),
+            ("gain_vs_longest", "Gain vs longest-first"),
         )
-    accuracy.scatter(
-        report["large_share"],
-        report["accuracy"]["frozen"],
-        marker="D",
-        s=44,
-        facecolor="#f1a649",
-        edgecolor="#242a33",
-        zorder=5,
-        label="Frozen threshold",
-    )
-    accuracy.xaxis.set_major_formatter(PercentFormatter(1))
-    accuracy.yaxis.set_major_formatter(PercentFormatter(1))
-    accuracy.set(
-        xlabel="Large-model call share",
-        ylabel="Exact-match accuracy",
-        title=f"Held-out ARC ({report['pairs']:,} questions)",
-    )
-    accuracy.legend(loc="lower right", fontsize=8, frameon=False)
-    accuracy.grid(alpha=0.2)
-
-    for position, key in enumerate(("loss_vs_always_large", "gain_vs_longest")):
-        paired = report["paired"][key]
-        point = paired["difference"] * 100
-        low, high = [v * 100 for v in paired["ci95"]]
-        intervals.errorbar(
-            point,
-            position,
-            xerr=[[point - low], [high - point]],
-            fmt="o",
-            color="#3660a8",
-            capsize=5,
-        )
-    intervals.set_yticks([0, 1], ["Loss vs always-large", "Gain vs longest-first"])
-    intervals.set(
-        xlabel="Accuracy difference (percentage points)",
-        title="Paired 95% intervals",
-        ylim=(-0.6, 1.6),
-    )
-    intervals.axvline(0, color="#818793", linewidth=1)
-    intervals.grid(axis="x", alpha=0.2)
+    ]
+    first = {
+        "width": 430,
+        "height": 270,
+        "title": f"Held-out ARC ({report['pairs']:,} questions)",
+        "data": {"values": curve},
+        "encoding": {
+            "x": {
+                "field": "share",
+                "type": "quantitative",
+                "axis": {"format": ".0%"},
+                "title": "Large-model call share",
+                "scale": {"domain": [0, 1]},
+            },
+            "y": {
+                "field": "accuracy",
+                "type": "quantitative",
+                "axis": {"format": ".0%"},
+                "title": "Exact-match accuracy",
+                "scale": {"zero": False},
+            },
+            "color": {
+                "field": "series",
+                "type": "nominal",
+                "title": None,
+                "scale": {
+                    "domain": [*labels.values(), "Frozen threshold"],
+                    "range": ["#3660a8", "#168477", "#818793", "#df921d"],
+                },
+                "legend": {"orient": "bottom", "columns": 2},
+            },
+        },
+        "layer": [
+            {
+                "transform": [{"filter": "datum.series !== 'Frozen threshold'"}],
+                "mark": {"type": "line", "point": True},
+            },
+            {
+                "transform": [{"filter": "datum.series === 'Frozen threshold'"}],
+                "mark": {
+                    "type": "point",
+                    "shape": "diamond",
+                    "size": 110,
+                    "filled": True,
+                },
+            },
+        ],
+    }
+    second = {
+        "width": 310,
+        "height": 270,
+        "title": "Paired 95% intervals",
+        "data": {"values": intervals},
+        "layer": [
+            {
+                "data": {"values": [{"zero": 0}]},
+                "mark": {"type": "rule", "color": "#818793"},
+                "encoding": {"x": {"field": "zero", "type": "quantitative"}},
+            },
+            {
+                "mark": {"type": "rule", "strokeWidth": 2, "color": "#3660a8"},
+                "encoding": {
+                    "x": {
+                        "field": "low",
+                        "type": "quantitative",
+                        "title": "Accuracy difference (percentage points)",
+                    },
+                    "x2": {"field": "high"},
+                    "y": {"field": "comparison", "type": "nominal", "title": None},
+                },
+            },
+            {
+                "mark": {"type": "point", "filled": True, "color": "#3660a8"},
+                "encoding": {
+                    "x": {"field": "point", "type": "quantitative"},
+                    "y": {"field": "comparison", "type": "nominal", "title": None},
+                },
+            },
+        ],
+    }
     out = Path(__file__).with_name("benchmarks") / "held-out-accuracy.svg"
     out.parent.mkdir(exist_ok=True)
-    fig.savefig(out, metadata={"Date": None}, transparent=False)
-    plt.close(fig)
+    svg = vegalite_to_svg(
+        {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "hconcat": [first, second],
+            "spacing": 30,
+        }
+    )
+    out.write_text(svg, encoding="utf-8")
     print(out)
 
 

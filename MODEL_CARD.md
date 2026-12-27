@@ -45,3 +45,7 @@ Automatic requests log the frozen policy version and expected-gain score when sc
 ## Day 8 · release recommendation after timing
 
 Manual selection is recommended. The learned route remains available as an experimental option. The frozen policy missed both held-out accuracy criteria. It also averaged 10.51 ms slower than direct constrained always-large in the native timing sample, with a paired 95% interval of +5.02 to +15.70 ms. The CPU Compose smoke verifies deployment behavior. It is outside the native timing comparison. See [full benchmark results](BENCHMARKS.md#day-8--full-timing-load-and-recovery).
+
+## Day 9 distribution boundary
+
+The clean-install path supports explicit model selection with the verified upstream GGUFs alone. Experimental routing requires the frozen private bundle or a local regeneration. The serving stage verifies and copies only its six required files. Redistribution of the derived checkpoint and per-item data stays subject to review. The accuracy values and freeze recorded above are unchanged by the packaging fixes.

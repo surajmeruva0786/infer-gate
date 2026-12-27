@@ -170,3 +170,7 @@ The local quota is 30 requests per rolling minute for the supported key, with tw
 ## Day 8 implementation record · 27 December
 
 The benchmark review confirms the accuracy gate failure and an average 10.51 ms latency increase versus direct constrained always-large. Manual selection is the release recommendation. The Linux gateway image includes locked runtime dependencies. CPU Compose uses the official b13418 CPU release archive with a pinned checksum and an internal inference network. The gateway mounts the frozen serving artifacts read-only. CI builds both images and checks artifact-free liveness.
+
+## Day 9 implementation record · 27 December
+
+The default documented quick start supports manual selection using pinned upstream model files. The experimental path requires internally supplied or locally regenerated frozen artifacts. Source exports omit private planning notes and keep data and weights outside the package. The optional plotting path no longer depends on Pillow. Final release checks and the distribution license review remain pending.

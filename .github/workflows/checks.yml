@@ -48,3 +48,13 @@ jobs:
       - run: uvx --python 3.11 --from pip-audit==2.10.1 pip-audit --disable-pip --no-deps -r runtime-requirements.txt
       - run: uv export --locked --all-extras --no-hashes --no-emit-project --output-file audited-requirements.txt
       - run: uvx --python 3.11 --from pip-audit==2.10.1 pip-audit --disable-pip --no-deps -r audited-requirements.txt
+      - name: Check PyPI advisories for the CPU Torch release family
+        run: |
+          python - <<'PY'
+          import pathlib, tomllib
+          data = tomllib.loads(pathlib.Path("uv.lock").read_text(encoding="utf-8"))
+          versions = sorted({p["version"].split("+", 1)[0] for p in data["package"] if p["name"] == "torch"})
+          assert len(versions) == 1, versions
+          pathlib.Path("torch-upstream.txt").write_text(f"torch=={versions[0]}\n", encoding="utf-8")
+          PY
+          uvx --python 3.11 --from pip-audit==2.10.1 pip-audit --disable-pip --no-deps -r torch-upstream.txt

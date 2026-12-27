@@ -3,6 +3,9 @@
 __pycache__/
 .*_cache/
 *.gguf
+*.onnx
+*.npz
+*.log
 *.parquet
 *.jsonl
 *.pt

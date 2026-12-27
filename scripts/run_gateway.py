@@ -22,6 +22,10 @@ from policy import FREEZE, load_frozen
 from src.infergate.llama import PAIR
 
 BASE = "http://127.0.0.1:8000"
+WINDOWS_SERVER_SHA256 = (
+    "37252e6bf11a1d1f349ee7f89ad1fdd91f62d3c9cad9af09874403b96470d631"
+)
+WINDOWS_SERVER_ARGS = ["-c", "2048", "-np", "1", "-ngl", "99", "--host", "127.0.0.1"]
 
 
 def wait_for(url, process):
@@ -43,9 +47,31 @@ def stop(process):
         process.wait(timeout=10)
 
 
-def smoke(key):
+def smoke(key, manual_only=False):
     from openai import OpenAI
 
+    auth = {"Authorization": f"Bearer {key}"}
+    assert httpx.get(BASE + "/ready", trust_env=False).status_code == 200
+    assert httpx.get(BASE + "/v1/models", trust_env=False).status_code == 401
+    if manual_only:
+        rejected = httpx.post(
+            BASE + "/v1/chat/completions",
+            headers=auth,
+            json={
+                "model": "infergate/auto",
+                "messages": [
+                    {"role": "user", "content": "Which is a planet?\nA. Earth\nB. Sun"}
+                ],
+            },
+            trust_env=False,
+        )
+        assert rejected.status_code == 503
+        verify_examples(key, count=2)
+        print(
+            "Manual-only Windows gateway passed readiness, authentication and both clients",
+            flush=True,
+        )
+        return
     use_large = OpenAI(base_url=BASE + "/v1", api_key=key, max_retries=0)
     manual = use_large.chat.completions.create(
         model=PAIR[0].alias,
@@ -69,13 +95,6 @@ def smoke(key):
     prompt, _ = render_quiz("Which is a planet?\nA. Earth\nB. Sun")
     router = Router(load_frozen()[0])
     assert result.model == PAIR[int(router.route(prompt))].alias
-    process = subprocess.run(
-        ["curl.exe", "-fsS", BASE + "/v1/models", "-H", f"Authorization: Bearer {key}"],
-        capture_output=True,
-        check=True,
-        text=True,
-    )
-    assert len(json.loads(process.stdout)["data"]) == 3
     print("Live manual", manual.model, manual.usage.total_tokens)
     print(
         "Live automatic",
@@ -84,9 +103,21 @@ def smoke(key):
         result.usage.total_tokens,
     )
     print(
-        "curl model listing, OpenAI client and offline/online route parity passed",
+        "OpenAI client and offline/online route parity passed",
         flush=True,
     )
+    verify_examples(key, count=3)
+
+
+def verify_examples(key, count):
+    process = subprocess.run(
+        ["curl.exe", "--config", "-", "-fsS", BASE + "/v1/models"],
+        input=f'header = "Authorization: Bearer {key}"\n',
+        capture_output=True,
+        check=True,
+        text=True,
+    )
+    assert len(json.loads(process.stdout)["data"]) == count
     example_env = {**os.environ, "INFERGATE_API_KEY": key}
     for command in (
         [sys.executable, "examples/chat.py"],
@@ -130,17 +161,27 @@ def held_out_smoke(key):
     )
 
 
-def run(smoke_test, held_out_test=False, fallback_test=False, benchmark=None):
-    _, freeze = load_frozen()
-    config_path = ROOT / (freeze["collection"] + ".json")
-    config = json.loads(config_path.read_text())
+def run(
+    smoke_test,
+    held_out_test=False,
+    fallback_test=False,
+    benchmark=None,
+    manual_only=False,
+):
+    if manual_only:
+        args, server_hash = WINDOWS_SERVER_ARGS, WINDOWS_SERVER_SHA256
+    else:
+        _, freeze = load_frozen()
+        config_path = ROOT / (freeze["collection"] + ".json")
+        if digest(config_path) != freeze["collection"]:
+            raise ValueError("Pinned runtime configuration verification failed")
+        config = json.loads(config_path.read_text())
+        args, server_hash = config["args"], config["binary"]
     executable = ROOT / "b13418" / "llama-server.exe"
-    if (
-        digest(config_path) != freeze["collection"]
-        or digest(executable) != config["binary"]
-    ):
+    if digest(executable) != server_hash:
         raise ValueError("Pinned runtime verification failed")
     env = os.environ.copy()
+    env["INFERGATE_MANUAL_ONLY"] = "1" if manual_only else "0"
     test_key = (
         secrets.token_urlsafe(32)
         if smoke_test or held_out_test or fallback_test or benchmark
@@ -169,7 +210,7 @@ def run(smoke_test, held_out_test=False, fallback_test=False, benchmark=None):
             process = subprocess.Popen(
                 [
                     executable,
-                    *config["args"],
+                    *args,
                     "--port",
                     str(deployment.port),
                     "-m",
@@ -217,7 +258,7 @@ def run(smoke_test, held_out_test=False, fallback_test=False, benchmark=None):
         elif held_out_test:
             held_out_smoke(test_key)
         elif smoke_test:
-            smoke(test_key)
+            smoke(test_key, manual_only)
         else:
             gateway.wait()
 
@@ -229,5 +270,16 @@ if __name__ == "__main__":
     modes.add_argument("--held-out-smoke", action="store_true")
     modes.add_argument("--fallback-smoke", action="store_true")
     modes.add_argument("--benchmark", choices=("trial", "full"))
+    parser.add_argument("--manual-only", action="store_true")
     args = parser.parse_args()
-    run(args.smoke, args.held_out_smoke, args.fallback_smoke, args.benchmark)
+    if args.manual_only and (
+        args.held_out_smoke or args.fallback_smoke or args.benchmark
+    ):
+        parser.error("--manual-only only supports normal start or --smoke")
+    run(
+        args.smoke,
+        args.held_out_smoke,
+        args.fallback_smoke,
+        args.benchmark,
+        args.manual_only,
+    )

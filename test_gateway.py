@@ -38,6 +38,7 @@ class Backend:
 
 @pytest.fixture
 def api(monkeypatch):
+    monkeypatch.delenv("INFERGATE_MANUAL_ONLY", raising=False)
     monkeypatch.setenv(
         "INFERGATE_KEY_SHA256", hashlib.sha256(TOKEN.encode()).hexdigest()
     )
@@ -54,6 +55,25 @@ def api(monkeypatch):
 
 def chat(client, payload):
     return client.post("/v1/chat/completions", headers=AUTH, json=payload)
+
+
+def test_manual_only_is_ready_without_loading_a_policy(monkeypatch):
+    monkeypatch.setenv("INFERGATE_MANUAL_ONLY", "1")
+    monkeypatch.setenv(
+        "INFERGATE_KEY_SHA256", hashlib.sha256(TOKEN.encode()).hexdigest()
+    )
+    monkeypatch.setattr(
+        gateway,
+        "load_frozen",
+        lambda: pytest.fail("manual mode loaded a frozen policy"),
+    )
+    with TestClient(gateway.app) as client:
+        gateway.app.state.backend = Backend()
+        assert client.get("/ready").status_code == 200
+        listed = client.get("/v1/models", headers=AUTH).json()["data"]
+        assert {m["id"] for m in listed} == {m.alias for m in PAIR}
+        assert chat(client, MANUAL).status_code == 200
+        assert chat(client, QUIZ).status_code == 503
 
 
 def test_manual_strict_schema_and_auth(api):

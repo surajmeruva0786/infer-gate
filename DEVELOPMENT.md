@@ -163,7 +163,7 @@ uv sync --locked --all-extras
 
 For formal timing, run `scripts/run_gateway.py --benchmark full`, then run `benchmark_gateway.py --full` on an otherwise idle machine. Both scripts use a dedicated quota profile, and synthetic load additionally uses 16 slots. The synthetic report uses a mock upstream and in-process ASGI. The live report samples 200 held-out items with seed 17 and interleaves direct, manual and automatic calls across three repeats before a separate Ollama pass. JSON reports are written under the ignored `artifacts` folder. Use the two reports for their respective workload types.
 
-CI defines a gateway-runtime audit and a broader audit of all extras. The local runtime audit passed. The all-extras audit flags Pillow 13.0.0, used by the optional plotting stack. A patched release was unavailable from the configured index. The public auditor skipped the CPU-specific Torch wheel. Review the [Pillow advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) before packaging the optional dependencies.
+CI defines a gateway-runtime audit and a broader audit of all extras. The runtime audit passed. Day 7's broader audit flagged the optional Pillow dependency. The Day 9 plotting change removed Pillow from the lockfile. See the Day 9 audit results below for Torch coverage.
 
 ## Day 8 CPU Compose on Linux amd64
 
@@ -182,3 +182,13 @@ For interactive use set `INFERGATE_ARTIFACTS_DIR` to the absolute staging path a
 The gateway image installs the locked inference dependencies. Training and plotting extras stay outside the image. The CPU runtime uses the checksummed [llama.cpp b13418 Linux release](https://github.com/ggml-org/llama.cpp/releases/tag/b13418). The model services have no published ports and share an internal network with the gateway.
 
 For a gateway container with Windows-native inference, keep both pinned llama.cpp processes on host loopback using ports 18320 and 18321, the canonical aliases and 2,048-token contexts. Pass `INFERGATE_LLAMA_SMALL_HOST=host.docker.internal` and `INFERGATE_LLAMA_LARGE_HOST=host.docker.internal` to the gateway container, publish only the gateway on host loopback, and mount the staged artifacts at `/data` read-only. A Docker Desktop probe reached the native small model using this hostname while the native server was bound to 127.0.0.1. See [Docker Desktop networking](https://docs.docker.com/desktop/features/networking/networking-how-tos/).
+
+## Day 9 fresh checkout and release checks
+
+Use the [quick start](README.md) for a manual-only installation with no ARC or frozen bundle dependency. If you have the frozen private bundle, omit `--manual-only` on the Windows launcher or leave `INFERGATE_MANUAL_ONLY` at its default `0` for Compose. If staging for a frozen run, use a dedicated directory. The staging command rejects extra files in its destination. The manual-only gateway advertises both manual aliases, becomes ready when an eligible llama.cpp backend is live, and returns 503 to automatic quiz calls.
+
+The rehearsal used separate local clones and clean virtual environments. The original checkout at `e60e829` passed with preverified private assets. The updated rehearsal reused cached GGUFs and ZIP archives when verifying and installing the pinned runtime into an isolated directory. Model acquisition commands remain documented for developers without a cache. Windows checkouts preserve LF for `arc.py` because the frozen configuration verifies its exact bytes.
+
+The optional chart now uses Vega-Lite for SVG rendering. `pip-audit` reported no known vulnerabilities for the packages it covered after the dependency change. Its PyPI lookup skipped the CPU-specific Torch wheel. A separate upstream-version lookup found no known vulnerabilities for Torch 2.16.0. Treat that lookup as upstream coverage only.
+
+A Docker Desktop snapshot error interrupted repeated builds during the rehearsal. Rebuild the CPU image with `docker build --no-cache -f Dockerfile.llama-cpu -t infergate-llama-cpu:b13418 .` when the cache fails. After a verified build, pass `--reuse-images` to the Compose smoke for a second configuration without exporting the cached layers again. Git source archives omit the private planning files through `.gitattributes`. Use an approved source export for external review and keep deployment assets, keys, datasets, responses and request logs private.

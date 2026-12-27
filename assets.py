@@ -1,3 +1,4 @@
+import argparse
 import hashlib
 import os
 import subprocess
@@ -62,8 +63,10 @@ def digest(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def verify(fetch=False):
+def verify(fetch=False, *, runtime_only=False):
     for name, (url, h) in FILES.items():
+        if runtime_only and name.endswith(".parquet"):
+            continue
         path = ROOT / name
         if fetch and not path.exists():
             tmp = path.with_suffix(".part")
@@ -82,5 +85,11 @@ def verify(fetch=False):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--runtime-only",
+        action="store_true",
+        help="Fetch the pinned Windows runtime and GGUFs",
+    )
     ROOT.mkdir(parents=True, exist_ok=True)
-    verify(True)
+    verify(True, runtime_only=parser.parse_args().runtime_only)

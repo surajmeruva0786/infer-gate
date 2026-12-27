@@ -15,14 +15,21 @@ def stage(destination):
     config = ROOT / (freeze["collection"] + ".json")
     if digest(config) != freeze["collection"]:
         raise ValueError("Collection configuration digest mismatch")
-    for source in (
+    sources = (
         BUNDLE,
         FREEZE,
         config,
         ROOT / "split.json",
         ROOT / "model.onnx",
         ROOT / "tokenizer.json",
-    ):
+    )
+    allowed = {source.relative_to(ROOT) for source in sources}
+    allowed_dirs = {p.parent for p in allowed}
+    for existing in destination.rglob("*"):
+        expected = allowed_dirs if existing.is_dir() else allowed
+        if existing.is_symlink() or existing.relative_to(destination) not in expected:
+            raise ValueError("Use a dedicated serving directory without extra files")
+    for source in sources:
         target = destination / source.relative_to(ROOT)
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
