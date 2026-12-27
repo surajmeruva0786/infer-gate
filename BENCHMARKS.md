@@ -141,3 +141,33 @@ Live gateway calls returned completions for all four manual aliases. After the l
 The synthetic in-process trial completed 18 load cells with eight measured requests per cell across 0 and 100 ms delays, direct/manual/auto paths and concurrency 1/4/16. Each of six fault classes ran three requests. Connection refusal recovered three of three with one alternate attempt each. Exhausted alternatives made one alternate attempt each and returned 503. Authentication failure, 429, malformed response and ambiguous read timeout made zero alternate attempts. The synthetic trial used a fixed encoder fixture and checked TCP-free ASGI behavior and instrumentation.
 
 The live trial completed four measured requests per mode on the local pinned runtimes. Median client times were 81.27 ms direct large with grammar, 161.14 ms manual large, 119.67 ms automatic and 682.15 ms manual Ollama. Manual requests use ordinary text generation. Sample size is four per mode and these trial values only validate the runner. Use the full runs for the formal analysis.
+
+## Day 8 · full timing, load and recovery
+
+The full native run completed on 24 December and was reviewed on 27 December. The pinned Windows llama.cpp processes used the Quadro P1000 with the Xeon W-2133 host and 15.7 GiB usable RAM. Ollama 0.32.5 ran on CPU. The sampled 200 held-out items were interleaved across three repeats for direct constrained always-large, gateway manual large and gateway auto. Ollama ran separately. Launcher startup through gateway liveness was 44.09 seconds, including local model import checks. Startup was excluded from request percentiles.
+
+| Live request path | Samples | Mean ms | p50 ms | p95 ms | p99 ms |
+|---|---:|---:|---:|---:|---:|
+| Direct always-large, letter grammar | 600 | 102.92 | 82.45 | 187.39 | 216.10 |
+| Gateway manual large, text | 600 | 157.63 | 151.70 | 261.80 | 322.70 |
+| Gateway automatic, letter grammar | 600 | 113.42 | 109.17 | 194.49 | 236.90 |
+| Gateway manual Ollama large, text | 200 | 741.66 | 707.76 | 1,000.58 | 1,241.20 |
+
+Automatic selected the large model on 291 of 600 requests (48.50%) and made the same model choice on every repeat for all 200 items. Direct constrained and automatic were correct on 513 and 445 calls respectively. The manual arms use unconstrained text and their exact-letter rates are excluded from the accuracy gate. Per-request gateway spans gave generation p50/p95 of 78.35/164.15 ms for auto, 137.93/249.24 ms for manual llama.cpp and 701.45/993.06 ms for manual Ollama. The automatic encoder and scorer span was 11.69/19.68 ms. The native harness did not archive per-process memory or thermal samples.
+
+The automatic route added **10.51 ms** on average relative to direct constrained always-large. The paired 95% percentile interval was **+5.02 to +15.70 ms**, resampling the 200 questions 2,000 times with all three repeats kept together. The comparison includes the gateway path. Held-out accuracy and live latency both miss the policy recommendation rule. Manual selection remains recommended and the learned route is experimental.
+
+The controlled run completed **54,000 successful requests** across 54 measured cells. Each delay, path and concurrency combination had 1,000 measured requests in each of three runs. The table shows medians of run summaries at 16 clients. The runtime uses in-process ASGI and injected upstream delays. It measures controlled gateway load.
+
+| Target delay | Path | Median run RPS | Median run p50/p95/p99 ms |
+|---|---|---:|---:|
+| 0 ms | Direct | 5,639.70 | 2.79 / 3.16 / 3.42 |
+| 0 ms | Manual | 476.85 | 31.20 / 50.12 / 65.58 |
+| 0 ms | Auto | 182.15 | 85.94 / 105.37 / 121.55 |
+| 100 ms | Direct | 145.42 | 110.58 / 120.11 / 126.41 |
+| 100 ms | Manual | 111.23 | 142.61 / 166.18 / 186.24 |
+| 100 ms | Auto | 111.74 | 145.22 / 180.05 / 194.81 |
+
+The highest observed process RSS at these cells was about 202 MiB. Full results include concurrency 1 and 4 plus queue, generation and encoding spans. Recovery tested 100 calls per fault. Refusal with a viable alternate recovered 100/100 (p95 3.19 ms). Exhausted alternatives failed 100/100 with 503 after one alternate each. The 429, 401, malformed response and injected read-timeout cases triggered zero alternate attempts across 400 calls. Their gateway statuses were 429, 502, 502 and 504. The injected timing models error handling and does not measure a real socket read timeout. Live outage evidence is recorded in Day 6.
+
+Run [review_benchmarks.py](review_benchmarks.py) to validate counts and regenerate the summary and input digests in `artifacts/day8-review.json`. The underlying local JSON and logs remain available for detailed analysis.

@@ -1,0 +1,65 @@
+x-llama: &llama
+  image: infergate-llama-cpu:b13418
+  build:
+    context: .
+    dockerfile: Dockerfile.llama-cpu
+  user: "10001:10001"
+  read_only: true
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+  networks: [inference]
+  entrypoint: ["/bin/sh", "-ec"]
+
+services:
+  gateway:
+    build: .
+    image: infergate:local
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    environment:
+      INFERGATE_KEY_SHA256: "${INFERGATE_KEY_SHA256:?Set the gateway bearer token digest}"
+      INFERGATE_LLAMA_SMALL_HOST: llama-small
+      INFERGATE_LLAMA_LARGE_HOST: llama-large
+    volumes:
+      - type: bind
+        source: "${INFERGATE_ARTIFACTS_DIR:?Set the absolute path to the serving artifacts}"
+        target: /data
+        read_only: true
+        bind:
+          create_host_path: false
+    ports:
+      - "127.0.0.1:${INFERGATE_PORT:-8000}:8000"
+    networks: [edge, inference]
+    depends_on: [llama-small, llama-large]
+  llama-small:
+    <<: *llama
+    volumes:
+      - type: bind
+        source: "${INFERGATE_MODELS_DIR:?Set the absolute path to the pinned GGUF files}/0.5.gguf"
+        target: /models/model.gguf
+        read_only: true
+        bind:
+          create_host_path: false
+    command:
+      - |
+        echo '74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db  /models/model.gguf' | sha256sum -c -
+        exec /app/llama-server -m /models/model.gguf --host 0.0.0.0 --port 18320 -c 2048 -np 1 -ngl 0 -t 4 --alias qwen2.5-0.5b-instruct
+  llama-large:
+    <<: *llama
+    volumes:
+      - type: bind
+        source: "${INFERGATE_MODELS_DIR:?Set the absolute path to the pinned GGUF files}/1.5.gguf"
+        target: /models/model.gguf
+        read_only: true
+        bind:
+          create_host_path: false
+    command:
+      - |
+        echo '6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e  /models/model.gguf' | sha256sum -c -
+        exec /app/llama-server -m /models/model.gguf --host 0.0.0.0 --port 18321 -c 2048 -np 1 -ngl 0 -t 4 --alias qwen2.5-1.5b-instruct
+
+networks:
+  edge:
+  inference:
+    internal: true

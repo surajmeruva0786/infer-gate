@@ -3,6 +3,26 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t infergate:ci .
+      - run: docker build -f Dockerfile.llama-cpu -t infergate-llama-cpu:ci .
+      - run: docker run --rm infergate-llama-cpu:ci --version
+      - name: Check non-root gateway liveness and missing-artifact readiness
+        shell: bash
+        run: |
+          token_digest="$(python -c 'import hashlib,secrets; print(hashlib.sha256(secrets.token_bytes(32)).hexdigest())')"
+          docker run -d --name infergate-ci --read-only --cap-drop ALL -e INFERGATE_KEY_SHA256="$token_digest" infergate:ci
+          trap 'docker rm -f infergate-ci' EXIT
+          for i in {1..30}; do
+            status="$(docker inspect --format '{{.State.Health.Status}}' infergate-ci)"
+            if [ "$status" = healthy ]; then break; fi
+            sleep 1
+          done
+          test "$status" = healthy
+          docker exec infergate-ci /app/.venv/bin/python -c 'import os, httpx; assert os.getuid() == 10001; assert httpx.get("http://127.0.0.1:8000/ready").status_code == 503'
   checks:
     strategy:
       matrix:

@@ -41,3 +41,7 @@ The frozen policy and held-out results apply to llama.cpp with per-question lett
 ## Day 7 · operational telemetry
 
 Automatic requests log the frozen policy version and expected-gain score when scoring occurs. The score estimates incremental correctness under the learned model. It is not a correctness probability. Request logs omit question and completion text. Day 7 trial timings validate the benchmark runners. Formal timing remains a separate release measurement.
+
+## Day 8 · release recommendation after timing
+
+Manual selection is recommended. The learned route remains available as an experimental option. The frozen policy missed both held-out accuracy criteria. It also averaged 10.51 ms slower than direct constrained always-large in the native timing sample, with a paired 95% interval of +5.02 to +15.70 ms. The CPU Compose smoke verifies deployment behavior. It is outside the native timing comparison. See [full benchmark results](BENCHMARKS.md#day-8--full-timing-load-and-recovery).

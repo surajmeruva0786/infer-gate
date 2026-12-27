@@ -1,0 +1,16 @@
+FROM ubuntu:24.04 AS unpack
+ARG TARGETARCH
+RUN test "$TARGETARCH" = amd64
+ADD --checksum=sha256:acc02513631850b59f377104d043a054681a10d73a111e5933c52745c90a0f39 https://github.com/ggml-org/llama.cpp/releases/download/b13418/llama-b13418-bin-ubuntu-x64.tar.gz /tmp/llama.tar.gz
+RUN mkdir /tmp/llama /app && tar -xzf /tmp/llama.tar.gz -C /tmp/llama \
+    && server="$(find /tmp/llama -name llama-server -type f -print -quit)" \
+    && test -n "$server" && cp -a "$(dirname "$server")"/. /app/
+
+FROM ubuntu:24.04
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 libcurl4t64 \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=unpack /app /app
+ENV LD_LIBRARY_PATH=/app
+USER 10001:10001
+WORKDIR /app
+ENTRYPOINT ["/app/llama-server"]

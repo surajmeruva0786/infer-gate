@@ -33,3 +33,7 @@ Added native Ollama manual chat for the two imported Qwen models, one opt-in sam
 ## Unreleased · Day 7 gateway hardening
 
 Added sliding per-key quotas, bounded admission, disconnect handling, redacted JSON logs and client examples. Added Windows and Ubuntu CI checks, CPU training and artifact parity smoke tests, dependency audits, and synthetic and live benchmark runners.
+
+## Unreleased · Day 8 benchmark review and packaging
+
+Reviewed full native latency, synthetic load and recovery logs. Recorded the experimental routing recommendation. Added the non-root gateway and checksummed amd64 CPU backend Dockerfiles, read-only Compose mounts, artifact staging, Compose smoke tests and CI image builds.

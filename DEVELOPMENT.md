@@ -164,3 +164,21 @@ uv sync --locked --all-extras
 For formal timing, run `scripts/run_gateway.py --benchmark full`, then run `benchmark_gateway.py --full` on an otherwise idle machine. Both scripts use a dedicated quota profile, and synthetic load additionally uses 16 slots. The synthetic report uses a mock upstream and in-process ASGI. The live report samples 200 held-out items with seed 17 and interleaves direct, manual and automatic calls across three repeats before a separate Ollama pass. JSON reports are written under the ignored `artifacts` folder. Use the two reports for their respective workload types.
 
 CI defines a gateway-runtime audit and a broader audit of all extras. The local runtime audit passed. The all-extras audit flags Pillow 13.0.0, used by the optional plotting stack. A patched release was unavailable from the configured index. The public auditor skipped the CPU-specific Torch wheel. Review the [Pillow advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) before packaging the optional dependencies.
+
+## Day 8 CPU Compose on Linux amd64
+
+Use Docker Engine with Compose and the pinned local model files. On Windows these commands target Docker Desktop's Linux engine. Run from the repository root.
+
+```powershell
+.venv\Scripts\python review_benchmarks.py
+.venv\Scripts\python stage_serving.py artifacts/serving
+.venv\Scripts\python scripts/verify_compose.py artifacts/serving F:/infergate-data
+```
+
+The smoke command builds two non-root images and starts a dedicated Compose project on local port 18080. It waits for both CPU models and removes its temporary stack on exit. The source data directory is used for the two model-file mounts. The gateway receives only the staged serving artifacts and loads them read-only.
+
+For interactive use set `INFERGATE_ARTIFACTS_DIR` to the absolute staging path and `INFERGATE_MODELS_DIR` to the directory containing the original `0.5.gguf` and `1.5.gguf`. Set `INFERGATE_KEY_SHA256` using the token instructions above. Then run `docker compose build gateway llama-small` and `docker compose up -d --no-build`. The gateway publishes port 8000 on 127.0.0.1 by default. `docker compose down` stops the stack. Use `/health` for process liveness and `/ready` for the verified router and at least one eligible inference backend. The CPU services check the model SHA-256 at each start.
+
+The gateway image installs the locked inference dependencies. Training and plotting extras stay outside the image. The CPU runtime uses the checksummed [llama.cpp b13418 Linux release](https://github.com/ggml-org/llama.cpp/releases/tag/b13418). The model services have no published ports and share an internal network with the gateway.
+
+For a gateway container with Windows-native inference, keep both pinned llama.cpp processes on host loopback using ports 18320 and 18321, the canonical aliases and 2,048-token contexts. Pass `INFERGATE_LLAMA_SMALL_HOST=host.docker.internal` and `INFERGATE_LLAMA_LARGE_HOST=host.docker.internal` to the gateway container, publish only the gateway on host loopback, and mount the staged artifacts at `/data` read-only. A Docker Desktop probe reached the native small model using this hostname while the native server was bound to 127.0.0.1. See [Docker Desktop networking](https://docs.docker.com/desktop/features/networking/networking-how-tos/).

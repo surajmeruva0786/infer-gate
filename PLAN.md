@@ -166,3 +166,7 @@ The second adapter uses local Ollama native chat for explicit manual aliases and
 ## Day 7 implementation record · 24 December
 
 The local quota is 30 requests per rolling minute for the supported key, with two admitted chat requests per worker. The original deadline spans admission and generation. Logs are emitted from allowlisted fields. Synthetic trials use an in-process ASGI fixture. The full synthetic auto path uses the actual encoder, and the live runner exercises the pinned loopback runtimes. CI covers Windows and Ubuntu quality checks and audits. Container image verification remains under Day 8.
+
+## Day 8 implementation record · 27 December
+
+The benchmark review confirms the accuracy gate failure and an average 10.51 ms latency increase versus direct constrained always-large. Manual selection is the release recommendation. The Linux gateway image includes locked runtime dependencies. CPU Compose uses the official b13418 CPU release archive with a pinned checksum and an internal inference network. The gateway mounts the frozen serving artifacts read-only. CI builds both images and checks artifact-free liveness.

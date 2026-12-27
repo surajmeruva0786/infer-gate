@@ -1,5 +1,7 @@
 """Loopback llama.cpp deployments for the pinned Day 4 model pair."""
 
+import os
+import re
 from dataclasses import dataclass
 from datetime import date
 
@@ -19,7 +21,15 @@ class Deployment:
 
     @property
     def url(self):
-        return f"http://127.0.0.1:{self.port}"
+        setting = {
+            18320: "INFERGATE_LLAMA_SMALL_HOST",
+            18321: "INFERGATE_LLAMA_LARGE_HOST",
+            18434: "INFERGATE_OLLAMA_HOST",
+        }.get(self.port)
+        host = os.environ.get(setting, "127.0.0.1") if setting else "127.0.0.1"
+        if not re.fullmatch(r"[a-zA-Z0-9.-]+", host) or host in (".", ".."):
+            raise ValueError(f"Invalid hostname for {setting}")
+        return f"http://{host}:{self.port}"
 
     @property
     def sha256(self):

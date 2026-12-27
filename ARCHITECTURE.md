@@ -1,4 +1,4 @@
-# InferGate architecture · through Day 7
+# InferGate architecture · through Day 8
 
 The Windows pipeline collects paired answers, builds frozen features and trains routing models. The FastAPI gateway serves the frozen policy through llama.cpp and provides manual chat through llama.cpp or Ollama. Container packaging remains in the release plan.
 
@@ -47,3 +47,7 @@ For manual llama.cpp chat, an opt-in header allows a single call to the same-siz
 ## Day 7 admission and request logs
 
 After bearer verification, the worker charges the request to the configured key's sliding-minute quota. A per-worker semaphore admits two chat requests by default. The 30-second deadline includes body parsing, admission, routing, local backend checks and fallback. Once the body is read, disconnect monitoring cancels outstanding work and releases admission. Redacted JSON logs use a pseudonymous client ID and server-selected request fields. They capture route reason, policy version, gain, token counts, queue and encoder timings, generation time, status and fallback. Unexpected errors return a generic 500.
+
+## Day 8 container packaging
+
+The Linux gateway runs as UID/GID 10001 in a separate image from inference. The build context excludes local artifacts. Compose mounts the serving bundle and source GGUF files read-only. Two amd64 llama.cpp CPU services verify the model hashes before binding on their internal network. Only the gateway port is published on host loopback. Host-native defaults use loopback, and operators can configure trusted backend hostnames through environment variables.

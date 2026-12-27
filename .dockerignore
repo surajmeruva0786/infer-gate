@@ -1,0 +1,12 @@
+**
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!arc.py
+!assets.py
+!development.py
+!features.py
+!policy.py
+!src/
+!src/infergate/
+!src/infergate/*.py

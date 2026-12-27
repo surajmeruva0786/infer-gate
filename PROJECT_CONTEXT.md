@@ -14,7 +14,7 @@
 
 **Organization:** Orbis Systems
 
-**Current status as of 24 December 2026** — Day 7 implementation is complete. The gateway supports both local backends, bounded fallback, quotas, disconnect handling and redacted request logs. CI and benchmark runners are in the repository. Live and synthetic trials passed. The runtime advisory audit passed and the broader audit flags an optional plotting dependency. Full benchmarks feed the Day 8 timing and packaging checkpoint. Manual selection remains the release recommendation after the held-out accuracy gate. See [benchmark evidence](BENCHMARKS.md).
+**Current status as of 27 December 2026** — Day 8 is verified. Full benchmark review supports manual selection. The frozen learned route remains experimental after missing the accuracy and latency gates. The non-root Docker gateway and private amd64 CPU Compose stack passed live checks. The 26 December release deadline passed before the fresh-checkout rehearsal and release verification. See [benchmark evidence](BENCHMARKS.md) and [roadmap](ROADMAP.md).
 
 Follow the [10-day roadmap](ROADMAP.md) and [approved plan](PLAN.md) where they supersede this original brief. See [setup and resume instructions](DEVELOPMENT.md), [implemented architecture](ARCHITECTURE.md), [model card](MODEL_CARD.md) and [changelog](CHANGELOG.md).
 
