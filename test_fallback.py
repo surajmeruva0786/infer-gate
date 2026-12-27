@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 
 from src.infergate import gateway
 from src.infergate.llama import PAIR, GatewayError, Llama
-from src.infergate.ollama import OLLAMA_PAIR
+from src.infergate.ollama import OLLAMA_PAIR, Ollama
 
 
 @pytest.mark.parametrize(
@@ -83,5 +83,30 @@ def test_httpx_error_classification(error, pre_send, status):
                 await Llama(client, None).post(PAIR[0], "/v1/chat/completions", {})
             assert raised.value.pre_send is pre_send
             assert raised.value.status == status
+
+    asyncio.run(check())
+
+
+def test_ollama_allows_cold_load_without_retrying_read_timeout():
+    requests = []
+
+    def fail(request):
+        requests.append(request.extensions["timeout"])
+        raise httpx.ReadTimeout("fixture")
+
+    async def check():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(fail)) as client:
+            with pytest.raises(GatewayError) as raised:
+                await Ollama(client).generate(
+                    OLLAMA_PAIR[0],
+                    {
+                        "messages": [{"role": "user", "content": "Hello"}],
+                        "max_tokens": 8,
+                    },
+                    "fixture",
+                )
+        assert raised.value.status == 504 and not raised.value.pre_send
+        assert [r["connect"] for r in requests] == [2]
+        assert [r["read"] for r in requests] == [25]
 
     asyncio.run(check())

@@ -192,3 +192,9 @@ The rehearsal used separate local clones and clean virtual environments. The ori
 The optional chart now uses Vega-Lite for SVG rendering. `pip-audit` reported no known vulnerabilities for the packages it covered after the dependency change. Its PyPI lookup skipped the CPU-specific Torch wheel. A separate upstream-version lookup found no known vulnerabilities for Torch 2.16.0. Treat that lookup as upstream coverage only.
 
 A Docker Desktop snapshot error interrupted repeated builds during the rehearsal. Rebuild the CPU image with `docker build --no-cache -f Dockerfile.llama-cpu -t infergate-llama-cpu:b13418 .` when the cache fails. After a verified build, pass `--reuse-images` to the Compose smoke for a second configuration without exporting the cached layers again. Git source archives omit the private planning files through `.gitattributes`. Use an approved source export for external review and keep deployment assets, keys, datasets, responses and request logs private.
+
+## Day 10 final checks
+
+The tested baseline is commit `0d89fa19a41b18ec4fd34a15c9496312c2aedab0`. A separate checkout contains the locally tested Day 10 changes. See the [release notes](RELEASE_NOTES.md) for gate outcomes. The final timeout fix increases Ollama's generation read allowance to 25 seconds inside the shared 30-second request deadline. Ambiguous read failures remain ineligible for fallback.
+
+The final check sequence uses a locked clean install, Ruff, pytest, `train_router.py --verify`, the Windows client smoke, the Ollama fallback smoke and both CPU Compose modes. Keep the original evaluation artifacts intact. The final fallback rehearsal used an isolated copy of the runtime data and generated a separate aggregate recovery report.

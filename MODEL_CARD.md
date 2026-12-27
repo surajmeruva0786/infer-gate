@@ -12,7 +12,7 @@ Use the corrected run beginning with `81dcb792` only. Exclude pilot repeats, inc
 
 ## Planned evaluation
 
-Compare TF-IDF, frozen MiniLM linear and 385 → 64 → 3 neural models with simple baselines. Rank escalation by predicted win probability minus loss probability. Select on validation under at most 50% large calls including bypasses. Freeze before accessing test outcomes. Apply [section 6 of the plan](PLAN.md#6-benchmark-contract) before recommending automatic routing. The CPU encoder timing is a feasibility probe only.
+Compare TF-IDF, frozen MiniLM linear and 385 → 64 → 3 neural models with simple baselines. Rank escalation by predicted win probability minus loss probability. Select on validation under at most 50% large calls including bypasses. Freeze before accessing test outcomes. Recommend automatic routing only when the paired 95% interval establishes a gain over longest-first at matched share, its upper bound on loss versus always-large is at most two points, and mean end-to-end latency improves. The CPU encoder timing is a feasibility probe only. See [held-out benchmark](BENCHMARKS.md#day-5--frozen-held-out-evaluation--22-december-2026).
 
 See [data attribution and limitations](BENCHMARKS.md). Review redistribution rights before sharing derived artifacts.
 
@@ -49,3 +49,7 @@ Manual selection is recommended. The learned route remains available as an exper
 ## Day 9 distribution boundary
 
 The clean-install path supports explicit model selection with the verified upstream GGUFs alone. Experimental routing requires the frozen private bundle or a local regeneration. The serving stage verifies and copies only its six required files. Redistribution of the derived checkpoint and per-item data stays subject to review. The accuracy values and freeze recorded above are unchanged by the packaging fixes.
+
+## Day 10 verification
+
+The model and encoder checksums match the frozen artifacts. A fresh process reproduced all 867 validation decisions. The native Ollama timeout adjustment affects the alternate manual backend. The frozen routing threshold, candidate pair, per-question grammar and held-out recommendation are unchanged. See [local release notes](RELEASE_NOTES.md).

@@ -25,6 +25,7 @@ TEMPLATE = (
     "{{ range .Messages }}<|im_start|>{{ .Role }}\n{{ .Content }}<|im_end|>\n"
     "{{ end }}<|im_start|>assistant\n"
 )
+CHAT_TIMEOUT = httpx.Timeout(10, connect=2, read=25)
 
 
 def tag(deployment):
@@ -107,6 +108,7 @@ class Ollama:
                 "stream": False,
                 "options": settings,
             },
+            timeout=CHAT_TIMEOUT,
         )
         try:
             text = raw["message"]["content"]

@@ -7,11 +7,42 @@ import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
+import psutil
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from assets import ROOT, digest
 from scripts.run_gateway import stop, wait_for
 from src.infergate.ollama import IMPORTED_SHA256, OLLAMA_PAIR, TEMPLATE, tag
+
+
+def stop_ollama(process):
+    try:
+        children = psutil.Process(process.pid).children(recursive=True)
+    except psutil.NoSuchProcess:
+        children = []
+    try:
+        stop(process)
+    finally:
+        for child in children:
+            try:
+                child.terminate()
+            except psutil.NoSuchProcess:
+                continue
+        _, alive = psutil.wait_procs(children, timeout=5)
+        for child in alive:
+            try:
+                if child.status() != psutil.STATUS_ZOMBIE:
+                    child.kill()
+            except psutil.NoSuchProcess:
+                continue
+        _, alive = psutil.wait_procs(alive, timeout=5)
+        for child in alive:
+            try:
+                if child.status() != psutil.STATUS_ZOMBIE:
+                    raise RuntimeError("Ollama worker did not stop")
+            except psutil.NoSuchProcess:
+                continue
 
 
 @contextmanager
@@ -72,7 +103,7 @@ def ollama_server():
                 print(log.read().decode(errors="replace")[-3500:], file=sys.stderr)
                 raise
             finally:
-                stop(process)
+                stop_ollama(process)
 
 
 if __name__ == "__main__":

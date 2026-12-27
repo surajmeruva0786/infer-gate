@@ -8,4 +8,4 @@ Section 32 planning is complete. Read [PLAN.md](PLAN.md) for the approved scope 
 
 Check Git status and the handoff log before continuing. Resume at the first unfinished checkpoint. Update the daily checklist and handoff log with verified results, blockers and next steps after each session.
 
-Days 1–9 implementation is complete. Start Day 10 with final verification, release evidence and local release notes. Preserve the frozen policy and per-question letter grammar from configuration `81dcb792`. Manual selection is recommended. The optional plotting dependency was replaced and the covered audit passed. Code licensing and derived-checkpoint distribution rights remain under review. See [development](DEVELOPMENT.md), [benchmark evidence](BENCHMARKS.md) and [roadmap](ROADMAP.md).
+Day 10 local verification passed. The formal release remains on hold for hosted CI on the final candidate commit and owner approval of the code license and derived-policy distribution scope. Preserve the frozen policy and letter grammar from configuration `81dcb792`. Recommend manual selection. See [local release notes](RELEASE_NOTES.md) and [roadmap](ROADMAP.md).

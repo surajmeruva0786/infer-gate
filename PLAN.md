@@ -174,3 +174,7 @@ The benchmark review confirms the accuracy gate failure and an average 10.51 ms 
 ## Day 9 implementation record · 27 December
 
 The default documented quick start supports manual selection using pinned upstream model files. The experimental path requires internally supplied or locally regenerated frozen artifacts. Source exports omit private planning notes and keep data and weights outside the package. The optional plotting path no longer depends on Pillow. Final release checks and the distribution license review remain pending.
+
+## Day 10 implementation record · 27 December
+
+The Day 10 checklist verified the committed baseline and identified a cold-load read timeout in native Ollama chat. The local candidate extends only that read allowance within the original total request deadline. The release record separates baseline hosted CI from the final local retest. The code license, derived-policy distribution scope and publication remain subject to owner approval. See [local release notes](RELEASE_NOTES.md).

@@ -20,9 +20,12 @@ The smoke command starts and stops its own services and verifies readiness, auth
 The CPU inference images target Linux amd64, including Docker Desktop's Linux engine on Windows. Prepare the original pinned 0.5.gguf and 1.5.gguf files. The Windows download command above prepares them. On Linux, download the two pinned model files directly and use the filenames and SHA-256 values recorded in assets.py. Create an empty directory under artifacts for a manual-only run. Then run the Compose verification command with that directory and the directory containing the two GGUFs.
 
 ~~~powershell
+uv sync --locked --extra gateway --extra probe --extra collection --python 3.11
 New-Item -ItemType Directory -Force artifacts/manual
 .venv\Scripts\python scripts/verify_compose.py artifacts/manual F:/infergate-data --manual-only
 ~~~
+
+On a Linux amd64 host, use the same `uv sync` command, then `mkdir -p artifacts/manual` and `.venv/bin/python scripts/verify_compose.py artifacts/manual /absolute/path/to/models --manual-only`.
 
 For interactive Compose, set INFERGATE_MANUAL_ONLY=1, INFERGATE_ARTIFACTS_DIR to the empty directory, INFERGATE_MODELS_DIR to the models directory, and INFERGATE_KEY_SHA256 to your token digest. Run docker compose build gateway llama-small and docker compose up -d --no-build. The gateway publishes port 8000 on host loopback. [Compose build and shutdown](DEVELOPMENT.md#day-8-cpu-compose-on-linux-amd64) · [Pinned asset paths and checksums](assets.py)
 

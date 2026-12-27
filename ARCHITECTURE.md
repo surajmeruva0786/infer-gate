@@ -1,4 +1,4 @@
-# InferGate architecture · through Day 9
+# InferGate architecture · through Day 10
 
 The Windows pipeline collects paired answers, builds frozen features and trains routing models. The FastAPI gateway serves the frozen policy through llama.cpp and provides manual chat through llama.cpp or Ollama. Container packaging remains in the release plan.
 
@@ -55,3 +55,9 @@ The Linux gateway runs as UID/GID 10001 in a separate image from inference. The 
 ## Day 9 installation modes
 
 The manual-only mode skips policy loading and omits automatic routing from discovery. It uses backend availability for readiness and serves explicit model aliases with the existing authentication, limits and context checks. Frozen mode restores the private bundle and requires verified policy readiness. Both modes use the same image and CPU Compose topology. Source exports omit private planning files and contain no staged artifacts.
+
+## Day 10 timeout verification
+
+Ollama native generation uses a 25-second read timeout with a two-second connect timeout. The gateway's 30-second request deadline covers body parsing, queueing, routing and any alternate attempt. A read timeout still ends the request without a retry. The scoped increase accommodates measured cold loading of the large CPU-served model. llama.cpp retains its original HTTP client timeouts.
+
+The Windows Ollama launcher snapshots the children of its own server before stopping it. It terminates surviving owned workers and waits for exit. This keeps repeated local rehearsals from accumulating inference workers.

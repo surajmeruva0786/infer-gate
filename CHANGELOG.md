@@ -41,3 +41,7 @@ Reviewed full native latency, synthetic load and recovery logs. Recorded the exp
 ## Unreleased · Day 9 installation rehearsal
 
 Added the Windows runtime-only fetch, manual-only launch, clean README, and explicit Compose smoke modes. Pinned the renderer's LF checkout bytes and excluded private planning files from source archives. Serving staging now rejects extra files. Replaced the Matplotlib and Pillow plotting stack with Vega-Lite SVG conversion and added an upstream-version lookup for Torch to CI.
+
+## Unreleased · Day 10 final verification
+
+Extended the Ollama generation read timeout for cold CPU loading under the existing total deadline. The native launcher now stops its Ollama workers when it exits. Added timeout and worker cleanup regressions, corrected the model card's archive link, and completed the Linux Compose quick start. See [local release notes](RELEASE_NOTES.md).

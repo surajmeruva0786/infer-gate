@@ -81,10 +81,11 @@ class Llama:
         except (httpx.HTTPError, KeyError, ValueError, TypeError):
             return False
 
-    async def post(self, deployment, path, body):
+    async def post(self, deployment, path, body, *, timeout=None):
+        options = {} if timeout is None else {"timeout": timeout}
         try:
             return (
-                (await self.client.post(deployment.url + path, json=body))
+                (await self.client.post(deployment.url + path, json=body, **options))
                 .raise_for_status()
                 .json()
             )

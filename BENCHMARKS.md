@@ -175,3 +175,7 @@ Run [review_benchmarks.py](review_benchmarks.py) to validate counts and regenera
 ## Day 9 release rehearsal
 
 Fresh checkout checks exercise setup and deployment. They are outside the formal latency sample. The Day 5 held-out SVG is regenerated from the same aggregate report with Vega-Lite. The change removes Pillow from the locked optional plotting stack and preserves the underlying accuracy metrics and policy. The Day 8 timing results continue to support manual model selection.
+
+## Day 10 final evidence review
+
+The held-out report SHA-256 matched the Day 5 record. The frozen classifier, both seed-17 neural checkpoints, scaler bundle, split and embedding cache matched the freeze record, and a fresh process reproduced all 867 validation decisions. The Ollama cold-start adjustment applies to manual native chat and same-model fallback. It leaves the held-out evaluation and the Day 8 benchmark settings intact.
