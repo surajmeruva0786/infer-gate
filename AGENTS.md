@@ -8,4 +8,6 @@ Section 32 planning is complete. Read [PLAN.md](PLAN.md) for the approved scope 
 
 Check Git status and the handoff log before continuing. Resume at the first unfinished checkpoint. Update the daily checklist and handoff log with verified results, blockers and next steps after each session.
 
+After each day of implementation, run the relevant checks, commit the verified project changes and handoff, and push to the current branch's GitHub remote. Confirm the push and report any checks that failed or remain pending. Keep credentials, model weights, datasets, derived checkpoints and private runtime artifacts out of Git.
+
 v0.1.0 is published at source commit `fb6eaf1`. The Apache 2.0 source release includes docs and aggregate benchmark reports. Keep the derived checkpoint local and use the documented regeneration path. Recommend manual selection and preserve the frozen quiz grammar. See [v0.1.0](https://github.com/surajmeruva0786/infer-gate/releases/tag/v0.1.0) and [regeneration guide](DEVELOPMENT.md#regenerate-the-routing-policy).
