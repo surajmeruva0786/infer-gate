@@ -8,4 +8,4 @@ Section 32 planning is complete. Read [PLAN.md](PLAN.md) for the approved scope 
 
 Check Git status and the handoff log before continuing. Resume at the first unfinished checkpoint. Update the daily checklist and handoff log with verified results, blockers and next steps after each session.
 
-Day 10 local verification passed. The formal release remains on hold for hosted CI on the final candidate commit and owner approval of the code license and derived-policy distribution scope. Preserve the frozen policy and letter grammar from configuration `81dcb792`. Recommend manual selection. See [local release notes](RELEASE_NOTES.md) and [roadmap](ROADMAP.md).
+v0.1.0 is published at source commit `fb6eaf1`. The Apache 2.0 source release includes docs and aggregate benchmark reports. Keep the derived checkpoint local and use the documented regeneration path. Recommend manual selection and preserve the frozen quiz grammar. See [v0.1.0](https://github.com/surajmeruva0786/infer-gate/releases/tag/v0.1.0) and [regeneration guide](DEVELOPMENT.md#regenerate-the-routing-policy).

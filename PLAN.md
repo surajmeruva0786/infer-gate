@@ -178,3 +178,7 @@ The default documented quick start supports manual selection using pinned upstre
 ## Day 10 implementation record · 27 December
 
 The Day 10 checklist verified the committed baseline and identified a cold-load read timeout in native Ollama chat. The local candidate extends only that read allowance within the original total request deadline. The release record separates baseline hosted CI from the final local retest. The code license, derived-policy distribution scope and publication remain subject to owner approval. See [local release notes](RELEASE_NOTES.md).
+
+## v0.1.0 publication record · 31 December
+
+The owner approved Apache 2.0 for InferGate source and publication of the source, docs and aggregate benchmark reports. The version tag points to `fb6eaf1`, which passed all four hosted checks. Keep the derived routing checkpoint local and use the documented regeneration sequence. See [release](https://github.com/surajmeruva0786/infer-gate/releases/tag/v0.1.0) and [final CI](https://github.com/surajmeruva0786/infer-gate/actions/runs/52960527692).

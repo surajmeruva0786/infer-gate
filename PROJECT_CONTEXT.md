@@ -14,7 +14,7 @@
 
 **Organization:** Orbis Systems
 
-**Current status as of 27 December 2026** — Day 10 local verification passed after fixing Ollama cold loading and launcher shutdown. Hosted checks passed for baseline commit `0d89fa1`. The final local candidate still needs hosted CI on its own commit and approval of code licensing and derived-policy distribution. The deadline has passed. Manual selection is recommended and the frozen route remains experimental. See [release notes](RELEASE_NOTES.md).
+**Current release status as of 31 December 2026** — InferGate v0.1.0 is published under Apache 2.0 at `fb6eaf1`. All four hosted jobs passed on the tagged commit. The public package includes source, documentation and aggregate benchmarks. The derived routing checkpoint stays private, with local regeneration documented. Manual selection is recommended and learned routing remains experimental. See [GitHub release](https://github.com/surajmeruva0786/infer-gate/releases/tag/v0.1.0).
 
 Follow the [10-day roadmap](ROADMAP.md) and [approved plan](PLAN.md) where they supersede this original brief. See [setup and resume instructions](DEVELOPMENT.md), [implemented architecture](ARCHITECTURE.md), [model card](MODEL_CARD.md) and [changelog](CHANGELOG.md).
 
