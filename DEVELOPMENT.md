@@ -198,3 +198,24 @@ A Docker Desktop snapshot error interrupted repeated builds during the rehearsal
 The tested baseline is commit `0d89fa19a41b18ec4fd34a15c9496312c2aedab0`. A separate checkout contains the locally tested Day 10 changes. See the [release notes](RELEASE_NOTES.md) for gate outcomes. The final timeout fix increases Ollama's generation read allowance to 25 seconds inside the shared 30-second request deadline. Ambiguous read failures remain ineligible for fallback.
 
 The final check sequence uses a locked clean install, Ruff, pytest, `train_router.py --verify`, the Windows client smoke, the Ollama fallback smoke and both CPU Compose modes. Keep the original evaluation artifacts intact. The final fallback rehearsal used an isolated copy of the runtime data and generated a separate aggregate recovery report.
+
+## Regenerate the routing policy
+
+Run from a Windows checkout with Python 3.11, uv and a compatible NVIDIA driver for the pinned llama.cpp CUDA runtime. Use a dedicated empty data directory with space for the pinned weights, datasets and runtime. Start with the frozen renderer from the release and keep the inference ports free. These commands use the project's pinned data and model revisions. Full paired collection and training take longer than the manual-chat quick start.
+
+```powershell
+$env:INFERGATE_DATA = Join-Path $PWD 'artifacts/regeneration'
+uv sync --locked --all-extras --python 3.11
+.venv\Scripts\python assets.py
+.venv\Scripts\python probe.py
+.venv\Scripts\python -u collect.py
+.venv\Scripts\python -u collect.py --dev
+.venv\Scripts\python features.py
+.venv\Scripts\python baselines.py
+.venv\Scripts\python -u train_router.py
+.venv\Scripts\python -u train_router.py --verify
+```
+
+The corrected collector should report configuration `81dcb7928e622e9a1a7ebe70797729ab834890a17e8653b2d233ae7000f1106a`. Restart paired collection with the same mode to resume interrupted work. The training step writes the classifier, neural checkpoints and freeze under `INFERGATE_DATA/day3`. Keep those files local. Runtime measurements are machine-dependent and can change the regenerated freeze digest.
+
+For held-out reproduction, run `collect.py --held-out`, `evaluate_held_out.py` and `plot_held_out.py` after training and verification. For gateway verification run `scripts/run_gateway.py --smoke` with the same data directory. The public release includes the aggregate reports alongside the benchmark write-up.

@@ -1,5 +1,7 @@
 # Windows feasibility pilot · 17 December 2026
 
+Machine-readable release results are available for [held-out accuracy](benchmarks/held-out-aggregate.json) and [runtime latency, throughput and recovery](benchmarks/runtime-aggregate.json).
+
 Training data only. Seed 17 sampled 100 Easy and 100 Challenge items from [AI2 ARC by Allen Institute for AI](https://huggingface.co/datasets/allenai/ai2_arc/tree/210d026faf9955653af8916fad021475a3f00453), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Changes include stem filtering, positional relabeling and a fixed letter instruction. Keep adapted data under the same terms. No per-item data published. [Asset pins](assets.py) include both Apache-2.0 Qwen2.5 Instruct Q4_K_M files. See [reproduction](DEVELOPMENT.md).
 
 The preliminary split scan uses NFKC, case folding, collapsed whitespace and word trigram Jaccard ≥0.85. Test stems take precedence over validation, then training. Only IDs and stems were read for test. Of 7,787 rows, 39 were excluded across splits. Review near matches and conflicting keys on Day 2. Local split.json SHA-256 is `88b25880c67bbe19d1fa4b4e96281ef3d6359f1ce43ea7a7c3478316bf90f781`.

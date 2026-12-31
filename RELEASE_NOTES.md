@@ -1,10 +1,6 @@
-# InferGate v0.1.0 candidate
+# InferGate v0.1.0
 
-Local release record · 27 December 2026
-
-The tested baseline commit is `0d89fa19a41b18ec4fd34a15c9496312c2aedab0`. The local candidate adds the Day 10 Ollama cold-start and worker-cleanup fixes, regression tests and documentation. The 26 December milestone passed before final verification.
-
-**Readiness** — Local engineering verification passed. The formal release candidate remains on hold for hosted CI on the final commit and owner approval of the code license and derived-policy distribution scope.
+This release includes Apache 2.0 source code, setup and reproduction documentation, and aggregate accuracy, latency and recovery reports. [License](LICENSE) · [Quick start](README.md)
 
 ## Included
 
@@ -24,7 +20,7 @@ The final live checks caught a cold Ollama read timeout on the large model. Nati
 | Gate | Evidence |
 |---|---|
 | Clean Windows install and quality checks | Locked dependencies, Ruff lint and format, 31 tests including tiny CPU training, serialized-artifact parity, timeout handling and launcher worker cleanup |
-| Hosted CI | Windows, Ubuntu, image and dependency-audit jobs passed for the baseline commit. The local fix still needs a hosted run on the eventual candidate commit. [Checks run](https://github.com/surajmeruva0786/infer-gate/actions/runs/52090404873) |
+| Hosted CI | Windows, Ubuntu, image and dependency-audit jobs passed for Day 10 commit `eaaa047e3c7755d29a7288ca188a9becc5141aed`. [Day 10 checks](https://github.com/surajmeruva0786/infer-gate/actions/runs/52091523858) |
 | Frozen artifact | Freeze SHA-256 `f003859acbccddc91422edec2cecf09498c34a3c19c75e9ef6b41ee3989b20ee`. Classifier, both seed-17 neural checkpoints, encoder, tokenizer and held-out report matched their stored digests. A fresh process reproduced all 867 validation decisions. |
 | Dependency advisory coverage | Runtime, covered extras and upstream Torch 2.16.0 checks found no known vulnerabilities. PyPI skipped the CPU-specific Torch wheel. |
 | Windows API | Authenticated manual and automatic routes, live route parity, curl and OpenAI client examples |
@@ -34,4 +30,4 @@ The final live checks caught a cold Ollama read timeout on the large model. Nati
 
 ## Distribution
 
-External publication remains on hold pending owner approval of the project license and the distribution scope for the derived policy. Keep the serving bundle, upstream weights, datasets, private fixtures and request logs outside the source package. Use the pinned model downloads and documented local generation steps. [Development guide](DEVELOPMENT.md)
+The derived routing checkpoint, upstream weights, datasets, private fixtures and request logs stay outside the release. Use the pinned model downloads and regenerate the routing policy locally. [Regeneration guide](DEVELOPMENT.md#regenerate-the-routing-policy)

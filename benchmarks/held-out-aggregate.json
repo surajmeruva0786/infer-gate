@@ -1,0 +1,241 @@
+{
+  "freeze": "f003859acbccddc91422edec2cecf09498c34a3c19c75e9ef6b41ee3989b20ee",
+  "policy": "c2cb210ab4cfa2fe010bd15b7c0553b0e836f7a49189beacaa9dcfa4576b83cd",
+  "database": "792410d61576d3210101f1a7a0897dddff299412c41040513c87d89a2e228e85",
+  "threshold": 0.22416305865632222,
+  "pairs": 3537,
+  "missing_pairs": 0,
+  "coverage": 1.0,
+  "forced_large": 0,
+  "large_calls": 1689,
+  "large_share": 0.4775233248515691,
+  "accuracy": {
+    "frozen": 0.7274526434831778,
+    "longest": 0.7302798982188295,
+    "random_expected": 0.7164299470303395,
+    "always_small": 0.5993780039581567,
+    "always_large": 0.8445009895391575,
+    "oracle": 0.8880407124681934
+  },
+  "slices": {
+    "Easy": {
+      "pairs": 2369,
+      "large_calls": 1076,
+      "accuracy": {
+        "frozen": 0.7859856479527226,
+        "longest": 0.780498100464331,
+        "random_expected": 0.7787208325232873,
+        "always_small": 0.6737019839594766,
+        "always_large": 0.8936260025327142,
+        "oracle": 0.9286618826509075
+      }
+    },
+    "Challenge": {
+      "pairs": 1168,
+      "large_calls": 613,
+      "accuracy": {
+        "frozen": 0.6087328767123288,
+        "longest": 0.6284246575342466,
+        "random_expected": 0.5900882452043176,
+        "always_small": 0.4486301369863014,
+        "always_large": 0.7448630136986302,
+        "oracle": 0.8056506849315068
+      }
+    },
+    "1-64": {
+      "pairs": 2050,
+      "large_calls": 926,
+      "accuracy": {
+        "frozen": 0.7590243902439024,
+        "longest": 0.6731707317073171,
+        "random_expected": 0.7496919671486791,
+        "always_small": 0.6395121951219512,
+        "always_large": 0.8702439024390244,
+        "oracle": 0.9073170731707317
+      }
+    },
+    "65-128": {
+      "pairs": 1440,
+      "large_calls": 742,
+      "accuracy": {
+        "frozen": 0.6847222222222222,
+        "longest": 0.8104166666666667,
+        "random_expected": 0.6696382291961173,
+        "always_small": 0.5409722222222222,
+        "always_large": 0.8104166666666667,
+        "oracle": 0.8604166666666667
+      }
+    },
+    "129-256": {
+      "pairs": 47,
+      "large_calls": 21,
+      "accuracy": {
+        "frozen": 0.6595744680851063,
+        "longest": 0.7659574468085106,
+        "random_expected": 0.699258296789562,
+        "always_small": 0.6382978723404256,
+        "always_large": 0.7659574468085106,
+        "oracle": 0.8936170212765957
+      }
+    }
+  },
+  "macro_accuracy": {
+    "frozen": 0.6973592623325258,
+    "longest": 0.7044613789992888,
+    "random_expected": 0.6844045388638025,
+    "always_small": 0.561166060472889,
+    "always_large": 0.8192445081156722,
+    "oracle": 0.8671562837912072
+  },
+  "cells": {
+    "both_correct": 1966,
+    "neither_correct": 396,
+    "small_only": 154,
+    "large_only": 1021
+  },
+  "directional_errors": {
+    "missed_gains": 482,
+    "small_calls": 1848,
+    "harmful_escalations": 86,
+    "large_calls": 1689
+  },
+  "paired": {
+    "gain_vs_longest": {
+      "difference": -0.0028272547356516823,
+      "ci95": [
+        -0.01583969465648855,
+        0.010185185185185148
+      ]
+    },
+    "loss_vs_always_large": {
+      "difference": 0.11704834605597965,
+      "ci95": [
+        0.10460842521911225,
+        0.12921260955612096
+      ]
+    },
+    "regret_to_oracle": {
+      "difference": 0.16058806898501554,
+      "ci95": [
+        0.14870653095843936,
+        0.1718970879276223
+      ]
+    }
+  },
+  "retrospective": [
+    {
+      "calls": 0,
+      "share": 0.0,
+      "learned_ranking": 0.5993780039581567,
+      "longest": 0.5993780039581567,
+      "oracle": 0.5993780039581567
+    },
+    {
+      "calls": 884,
+      "share": 0.24992931863160872,
+      "learned_ranking": 0.6700593723494487,
+      "longest": 0.6649703138252756,
+      "oracle": 0.8493073225897654
+    },
+    {
+      "calls": 1768,
+      "share": 0.49985863726321744,
+      "learned_ranking": 0.7322589765337857,
+      "longest": 0.7336726039016115,
+      "oracle": 0.8880407124681934
+    },
+    {
+      "calls": 2652,
+      "share": 0.7497879558948262,
+      "learned_ranking": 0.7955894826123834,
+      "longest": 0.7924795024031666,
+      "oracle": 0.8880407124681934
+    },
+    {
+      "calls": 3537,
+      "share": 1.0,
+      "learned_ranking": 0.8445009895391575,
+      "longest": 0.8445009895391575,
+      "oracle": 0.8445009895391575
+    }
+  ],
+  "prediction": {
+    "label_order": [
+      "loss",
+      "tie",
+      "win"
+    ],
+    "confusion": [
+      [
+        0,
+        135,
+        19
+      ],
+      [
+        0,
+        2286,
+        76
+      ],
+      [
+        0,
+        968,
+        53
+      ]
+    ],
+    "macro_f1": 0.29522265551615307,
+    "log_loss": 0.768929184961341,
+    "multiclass_brier": 0.47147071067649243,
+    "win_auc": 0.5593218095666675,
+    "win_average_precision": 0.3286524514633933,
+    "win_reliability": [
+      {
+        "bin": 0,
+        "count": 48,
+        "mean_predicted": 0.08448869903876906,
+        "mean_observed": 0.22916666666666666
+      },
+      {
+        "bin": 1,
+        "count": 844,
+        "mean_predicted": 0.1609136607712112,
+        "mean_observed": 0.22393364928909953
+      },
+      {
+        "bin": 2,
+        "count": 1292,
+        "mean_predicted": 0.24820894094146945,
+        "mean_observed": 0.29256965944272445
+      },
+      {
+        "bin": 3,
+        "count": 902,
+        "mean_predicted": 0.34593167613373726,
+        "mean_observed": 0.3215077605321508
+      },
+      {
+        "bin": 4,
+        "count": 361,
+        "mean_predicted": 0.44072441971961696,
+        "mean_observed": 0.33240997229916897
+      },
+      {
+        "bin": 5,
+        "count": 75,
+        "mean_predicted": 0.5399696384869607,
+        "mean_observed": 0.3466666666666667
+      },
+      {
+        "bin": 6,
+        "count": 14,
+        "mean_predicted": 0.6184632983406073,
+        "mean_observed": 0.42857142857142855
+      },
+      {
+        "bin": 7,
+        "count": 1,
+        "mean_predicted": 0.7218102089550611,
+        "mean_observed": 1.0
+      }
+    ]
+  }
+}

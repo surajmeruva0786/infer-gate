@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.0 · 31 December 2026
+
+Initial source release under Apache 2.0. Includes the local gateway, Windows and CPU Compose setup, evaluation code, documentation and aggregate benchmark results. Manual model selection is recommended. The experimental policy can be regenerated locally. [Release notes](RELEASE_NOTES.md)
+
 ## Unreleased · 17 December 2026
 
 Day 1 implementation in `1fa15e1` established the Windows environment, locked collection and probe dependencies, verified assets, added preliminary split filtering, resumable paired inference and pilot reporting.
