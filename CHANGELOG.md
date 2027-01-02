@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased · v0.2.0
+
+Added a runnable OpenAI-client study fixture for manual discovery, two-turn chat and a selected-backend outage. Documented how to reproduce the rehearsal and translated the observed API behavior into [browser playground requirements](FRONTEND_BRIEF.md).
+
 ## v0.1.0 · 31 December 2026
 
 Initial source release under Apache 2.0. Includes the local gateway, Windows and CPU Compose setup, evaluation code, documentation and aggregate benchmark results. Manual model selection is recommended. The experimental policy can be regenerated locally. [Release notes](RELEASE_NOTES.md)

@@ -16,7 +16,7 @@
 
 **Current release status as of 31 December 2026** — InferGate v0.1.0 is published under Apache 2.0 at `fb6eaf1`. All four hosted jobs passed on the tagged commit. The public package includes source, documentation and aggregate benchmarks. The derived routing checkpoint stays private, with local regeneration documented. Manual selection is recommended and learned routing remains experimental. See [GitHub release](https://github.com/surajmeruva0786/infer-gate/releases/tag/v0.1.0).
 
-**Next release** — v0.2.0 plans a local browser playground. Rehearse a study-app integration, add backend status and an authenticated aggregate report, build the chat interface, then qualify the release. Manual selection remains the recommended path on the evidence from v0.1.0. See the [v0.2.0 roadmap](ROADMAP.md#v020--local-frontend-and-operations).
+**Next release** — v0.2.0 plans a local browser playground. The [study-app fixture](examples/study_app.py) and [frontend brief](FRONTEND_BRIEF.md) ground the browser workflow in the released manual API. The next implementation milestone is authenticated backend and aggregate request status, followed by the chat interface and release checks. Manual selection remains the recommended path. See the [v0.2.0 roadmap](ROADMAP.md#v020--local-frontend-and-operations).
 
 Follow the [10-day roadmap](ROADMAP.md) and [approved plan](PLAN.md) where they supersede this original brief. See [setup and resume instructions](DEVELOPMENT.md), [implemented architecture](ARCHITECTURE.md), [model card](MODEL_CARD.md) and [changelog](CHANGELOG.md).
 

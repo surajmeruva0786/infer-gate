@@ -2,7 +2,7 @@
 
 ## v0.2.0 · Local frontend and operations
 
-**Status:** Proposed scope and release gates. Implementation starts with milestone 1. Estimates are active engineering hours for one developer and exclude elapsed pilot feedback. Set a release date after the first milestone.
+**Status:** Milestone 1 completed with a local fixture. Milestone 2 is next. Estimates are active engineering hours for one developer and exclude elapsed pilot feedback. The release date is open.
 
 ### What remains after v0.1.0
 
@@ -28,6 +28,29 @@
 **Frontend boundaries.** Start with manual model selection and one chat workspace. The experimental quiz API remains available for reproducible research. Defer persistent chat history, advanced analytics, cloud adapters, streaming, semantic caching, distributed storage and multi-tenant credentials. A new routing experiment needs a separately versioned model pair or broader data, an audited fresh holdout and criteria fixed before scoring. Compare against the same-share simple rule and always-large with paired accuracy and latency. Preserve the v0.1.0 checkpoint and report as reference artifacts.
 
 Keep the existing text API compatible. Budget 21–33 active hours for the core plan. Collect consent before live app use or external feedback. Keep prompts, answers, weights, raw logs and derived checkpoints local. Release packaging includes Apache 2.0 source, documentation and aggregate reports. Publication and external outreach require separate authorization.
+
+### Milestone 1 rehearsal record
+
+- [x] Start from the released v0.1.0 source at `fb6eaf1` in a fresh local checkout.
+- [x] Run the authenticated study chat and exercise a selected-model outage on Windows and Linux amd64 CPU Compose.
+- [x] Add a runnable [OpenAI client example](examples/study_app.py), tests for history and explicit model selection, and [reproduction instructions](DEVELOPMENT.md#study-app-integration-rehearsal).
+- [x] Document what the browser needs for authentication, model discovery, backend status and recovery. [Frontend brief](FRONTEND_BRIEF.md)
+- [x] Run the local pytest suite, Ruff lint and format checks, lock check and Git whitespace check.
+
+This rehearsal uses synthetic study questions against the released local gateway. No live pilot traffic was collected. The Windows install used a new virtual environment and cached packages, model weights and runtime archives. The Linux amd64 Compose build reused cached layers. The timings describe this host and exclude fresh downloads.
+
+| Setup step | Observed elapsed time |
+|---|---:|
+| Local release checkout | 3.2 s |
+| Locked Windows dependency install | 15.3 s |
+| Cached Windows asset verification | 82.4 s |
+| Windows launcher through process and gateway health | 14.3 s |
+| CPU Compose build | 10.4 s |
+| CPU Compose startup to both models healthy and gateway ready | 122.8 s |
+
+Each platform returned HTTP 401 to an invalid token, listed both manual aliases after authentication and returned four successful chat completions. The small model served two turns including a follow-up with prior history. The large model served an independent request before the outage and another after explicit selection. With the small backend stopped, discovery still listed both aliases, overall readiness stayed HTTP 200, and the pinned small request returned HTTP 503 with no fallback. The initial Windows quick-start smoke reported an upstream generation timeout (HTTP 504) during overlapping verification workloads. The Windows study fixture and the original quick-start smoke both passed when rerun in isolation. These observations cover setup and API behavior. The fixture does not score answer quality or compare platform performance.
+
+Local checks passed with 33 pytest cases. The suite reported one Starlette deprecation warning from existing TestClient usage. Next, expose authenticated per-backend status and aggregate request metrics so the browser can distinguish configured aliases from available backends.
 
 ## v0.1.0 · Historical 10-day delivery schedule
 
@@ -146,3 +169,4 @@ Start with the [read-only collection check](DEVELOPMENT.md#checking-development-
 | 31 Dec | Final Day 10 commit `eaaa047` passed the hosted Windows, Ubuntu, container and dependency-audit jobs. | <0.05 h | [Final hosted checks](https://github.com/surajmeruva0786/infer-gate/actions/runs/52091523858) | Confirm the code license and release contents, then obtain publication approval. |
 | 31 Dec | Published v0.1.0 from `fb6eaf1` after all four hosted jobs passed. Verified the source archive excludes the private checkpoint, model weights, datasets and logs. | ~0.10 h elapsed | [Release](https://github.com/surajmeruva0786/infer-gate/releases/tag/v0.1.0) and [hosted CI](https://github.com/surajmeruva0786/infer-gate/actions/runs/52960527692) | Use the Windows or CPU Compose quick start. Regenerate the experimental route locally when needed. |
 | 31 Dec | Reviewed the published baseline and planned the local frontend, operational features and release gates for v0.2.0. | ~0.05 h elapsed | [Milestones](#milestones-in-execution-order) and [v0.1.0 benchmark evidence](BENCHMARKS.md) | Rehearse one study-app integration and use the observed friction to guide the browser playground. |
+| 2 Jan 2027 | Rehearsed the synthetic study flow and controlled small-backend outage against the v0.1.0 tag on Windows and CPU Compose. | Timed setup stages in the rehearsal record | [Rehearsal results](#milestone-1-rehearsal-record), [frontend requirements](FRONTEND_BRIEF.md) and 33 passing tests | Implement authenticated backend and request health. Live study-app traffic awaits owner consent. |

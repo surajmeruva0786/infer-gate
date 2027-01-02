@@ -29,6 +29,10 @@ On a Linux amd64 host, use the same `uv sync` command, then `mkdir -p artifacts/
 
 For interactive Compose, set INFERGATE_MANUAL_ONLY=1, INFERGATE_ARTIFACTS_DIR to the empty directory, INFERGATE_MODELS_DIR to the models directory, and INFERGATE_KEY_SHA256 to your token digest. Run docker compose build gateway llama-small and docker compose up -d --no-build. The gateway publishes port 8000 on host loopback. [Compose build and shutdown](DEVELOPMENT.md#day-8-cpu-compose-on-linux-amd64) · [Pinned asset paths and checksums](assets.py)
 
+## Study-app integration
+
+Run the [study-app example](examples/study_app.py) against a running manual gateway to verify OpenAI client discovery, a two-turn chat and explicit model selection. The [rehearsal guide](DEVELOPMENT.md#study-app-integration-rehearsal) covers bearer setup and an optional backend-outage check. The [frontend brief](FRONTEND_BRIEF.md) records what the rehearsal means for the local playground.
+
 ## Experimental routing and limitations
 
 Use the verified private artifacts or regenerate the policy locally using the development steps. Stage only the serving files for the container and leave manual-only mode disabled. Automatic routing is limited to English ARC-style questions on the frozen llama.cpp grammar path. On 3,537 held-out questions, the frozen policy scored 72.75%, versus 73.03% for longest-first at identical large-model usage and 84.45% for always-large. It also missed the live latency gate. The two backends share one machine and its availability. [Model card](MODEL_CARD.md) · [Benchmark report](BENCHMARKS.md) · [Reproduction guide](DEVELOPMENT.md)

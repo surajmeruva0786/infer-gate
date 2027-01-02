@@ -163,6 +163,20 @@ uv sync --locked --all-extras
 
 For formal timing, run `scripts/run_gateway.py --benchmark full`, then run `benchmark_gateway.py --full` on an otherwise idle machine. Both scripts use a dedicated quota profile, and synthetic load additionally uses 16 slots. The synthetic report uses a mock upstream and in-process ASGI. The live report samples 200 held-out items with seed 17 and interleaves direct, manual and automatic calls across three repeats before a separate Ollama pass. JSON reports are written under the ignored `artifacts` folder. Use the two reports for their respective workload types.
 
+## Study-app integration rehearsal
+
+1. Start the manual gateway using the interactive [Windows or CPU Compose quick start](README.md). The `--smoke` shortcut shuts down its services on completion. Run the fixture once both backends have finished loading. Gateway readiness alone only requires one eligible backend. If a Windows completion returns HTTP 504 during concurrent local inference or builds, let those workloads finish before retrying the fixture.
+2. Set `INFERGATE_API_KEY` to the raw bearer token in the client shell. The gateway uses the SHA-256 digest in `INFERGATE_KEY_SHA256`. Set the OpenAI base URL to the local origin plus `/v1`. If you changed the Compose host port, also change the fixture's base URL.
+3. From the checkout run the following. The example prints status and model metadata. Prompts, responses and credentials are omitted from its output.
+
+~~~powershell
+.venv\Scripts\python examples/study_app.py --base-url http://127.0.0.1:8000/v1
+~~~
+
+On Linux use `.venv/bin/python`. To exercise an outage with your dedicated manual-only test Compose project running, run `docker compose stop llama-small` with the same project name and environment used at startup. Rerun the example with `--expect-small-unavailable`. It requires HTTP 503 for the small alias and then explicitly selects the large alias. Restore the backend with `docker compose start llama-small` or tear down the test project with `docker compose down`.
+
+The fixture works against the published v0.1.0 API. To repeat the baseline rehearsal, start the gateway from a fresh checkout at tag `v0.1.0` and invoke the new example by its path in this checkout. [Frontend brief](FRONTEND_BRIEF.md)
+
 CI defines a gateway-runtime audit and a broader audit of all extras. The runtime audit passed. Day 7's broader audit flagged the optional Pillow dependency. The Day 9 plotting change removed Pillow from the lockfile. See the Day 9 audit results below for Torch coverage.
 
 ## Day 8 CPU Compose on Linux amd64
