@@ -1,4 +1,35 @@
-# InferGate v0.1 | 10-day delivery schedule
+# InferGate roadmap
+
+## v0.2.0 · Local frontend and operations
+
+**Status:** Proposed scope and release gates. Implementation starts with milestone 1. Estimates are active engineering hours for one developer and exclude elapsed pilot feedback. Set a release date after the first milestone.
+
+### What remains after v0.1.0
+
+| Area | Released baseline | v0.2.0 decision |
+|---|---|---|
+| Developer onboarding | Windows and CPU Compose quick starts, curl and OpenAI Python examples | Rehearse the tagged install in one real study app or a small internal fixture if consent is unavailable. Capture setup friction and fix the reproducible issues. |
+| Reliability | Per-key quota, admission limits, redacted logs and bounded same-model fallback | Add actionable backend status and a small local aggregate report. Keep the existing deadline, eligibility and retry rules. |
+| Routing | On 3,537 held-out items, frozen auto scored 72.75% versus 73.03% for longest-first at identical large-call share and 84.45% for always-large. Auto averaged 10.51 ms slower than direct constrained always-large. | Keep manual selection as the recommendation and frozen auto as opt-in. Research stays outside the release gate. |
+| Performance | Live and controlled benchmarks exist. Day 8 native timing lacked process memory and thermal samples. | Repeat comparable baseline and candidate runs, report gateway overhead and capture available host resource signals. Document gaps. |
+| Product scope | Two local runtimes on one host. Users currently interact through API clients or examples. | Ship a small browser playground for explicit model selection and local chat. Use pilot feedback to decide what belongs in later dashboard work. |
+
+### Milestones in execution order
+
+| Milestone | Estimate | Work | Exit evidence |
+|---|---:|---|---|
+| 1. Rehearse one integration | 4–6 h | Start from the v0.1.0 tag. Exercise one study-app request flow with an existing OpenAI-compatible client and explicit model aliases. Record setup time, successful requests and failure reasons. Add a runnable integration example and address reproducible onboarding problems. Use a local fixture until the app owner consents to a live pilot. | Fresh Windows and amd64 CPU Compose quick starts work. The example verifies authenticated requests, model discovery, and understandable handling of an unavailable backend. The handoff distinguishes fixture runs from consented app traffic. |
+| 2. Explain backend and request health | 6–9 h | Add process-local backend status with last check time and redacted failure category. Expose a minimal authenticated read-only summary of statuses and request counts, errors, fallback and latency. Document that process restarts reset operational counters. | Tests cover healthy, degraded and unavailable backends, auth, counter updates, restart behavior and redaction. A controlled outage still respects existing fallback limits and preserves pinned manual selection without opt-in. |
+| 3. Build the local playground | 6–10 h | Serve a small frontend from the local gateway on the same origin. Show available manual models, a chat composer and transcript, the model that answered, and backend health. Explain auth failures, rate limits, timeouts and unavailability. Keep the bearer token and conversation in browser memory for the session. | A user can open the page, enter a token, choose a model and complete a chat on Windows and CPU Compose. Browser smoke tests cover auth, loading, error recovery and keyboard use. Client storage inspection shows the page leaves no token or transcript in persistent browser storage. |
+| 4. Compare performance and qualify the release | 5–8 h | Run v0.1.0 and the candidate on the same host and settings with paired live requests, controlled load and fault injection. Review API compatibility, quotas, privacy, packaging, docs and archive contents. Record usage feedback when available. | All hosted CI jobs pass on the candidate. Windows and CPU Compose API and browser smoke tests pass. Publishable aggregate results include sample sizes, p50/p95, throughput, failures and fallback counts. Investigate repeatable regressions in correctness, retries or latency before signing off. Record the tested commit and known limitations. |
+
+**Optional after milestone 2.** Prototype bounded exact-response caching only if the pilot shows repeated eligible requests. Start disabled and restrict it to explicitly opted-in deterministic manual requests. Bind keys to the authenticated client, effective deployment, request and generation settings. Set a TTL and capacity. Verify client and model isolation, expiry, concurrency and error exclusion. Publish paired hit/miss timing and skip shipping if the benefit is unclear or retention cannot be explained.
+
+**Frontend boundaries.** Start with manual model selection and one chat workspace. The experimental quiz API remains available for reproducible research. Defer persistent chat history, advanced analytics, cloud adapters, streaming, semantic caching, distributed storage and multi-tenant credentials. A new routing experiment needs a separately versioned model pair or broader data, an audited fresh holdout and criteria fixed before scoring. Compare against the same-share simple rule and always-large with paired accuracy and latency. Preserve the v0.1.0 checkpoint and report as reference artifacts.
+
+Keep the existing text API compatible. Budget 21–33 active hours for the core plan. Collect consent before live app use or external feedback. Keep prompts, answers, weights, raw logs and derived checkpoints local. Release packaging includes Apache 2.0 source, documentation and aggregate reports. Publication and external outreach require separate authorization.
+
+## v0.1.0 · Historical 10-day delivery schedule
 
 **Deadline: Saturday, 26 December 2026, 10 PM IST.** Day 1 is Thursday, 17 December. This schedule assumes ten consecutive calendar days, including weekends and 25 December. Each daily checkpoint is due by 10 PM IST. Start times are flexible.
 
@@ -114,3 +145,4 @@ Start with the [read-only collection check](DEVELOPMENT.md#checking-development-
 | 27 Dec | Day 10 local verification passed. Baseline `0d89fa19a41b18ec4fd34a15c9496312c2aedab0` passed all four hosted jobs. The local candidate fixes Ollama cold loading and owned-worker shutdown. 31 tests, frozen parity, Windows, live fallback, CPU Compose and archive checks passed. Formal release remains on hold. | ~0.16 h elapsed | [Release notes](RELEASE_NOTES.md), [baseline CI](https://github.com/surajmeruva0786/infer-gate/actions/runs/52090404873), local evidence under `artifacts/day10-candidate/artifacts` | Submit the final candidate to hosted CI after authorization. Resolve code licensing and derived-policy distribution before publication. |
 | 31 Dec | Final Day 10 commit `eaaa047` passed the hosted Windows, Ubuntu, container and dependency-audit jobs. | <0.05 h | [Final hosted checks](https://github.com/surajmeruva0786/infer-gate/actions/runs/52091523858) | Confirm the code license and release contents, then obtain publication approval. |
 | 31 Dec | Published v0.1.0 from `fb6eaf1` after all four hosted jobs passed. Verified the source archive excludes the private checkpoint, model weights, datasets and logs. | ~0.10 h elapsed | [Release](https://github.com/surajmeruva0786/infer-gate/releases/tag/v0.1.0) and [hosted CI](https://github.com/surajmeruva0786/infer-gate/actions/runs/52960527692) | Use the Windows or CPU Compose quick start. Regenerate the experimental route locally when needed. |
+| 31 Dec | Reviewed the published baseline and planned the local frontend, operational features and release gates for v0.2.0. | ~0.05 h elapsed | [Milestones](#milestones-in-execution-order) and [v0.1.0 benchmark evidence](BENCHMARKS.md) | Rehearse one study-app integration and use the observed friction to guide the browser playground. |
